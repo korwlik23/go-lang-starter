@@ -3,7 +3,7 @@
 - สถานะ: อนุมัติ design specification แล้ว
 - วันที่: 2026-07-27
 - ขอบเขต: `D:\go-lang-starter` เท่านั้น
-- สถานะ implementation: เริ่ม Phase R repository foundation แล้ว
+- สถานะ implementation: Milestone 1–3 มี implementation และ integration evidence แล้ว; local seed profiles และ UI remediation pilots เพิ่มภายหลัง โดย UI remediation ยังรอ visual approval ที่ Task 27; Milestone 4 ยังไม่มีแผน execution แยก
 - โครงการที่ไม่แตะในระยะนี้: `D:\go-lang-starter-saas`
 - หมายเหตุ: InfraStack deployment contract ถูกทำให้ชัดเจนจากพฤติกรรมจริงของ
   `D:\infra-stack\scripts\deploy.sh`; ไม่เปลี่ยนขอบเขตที่อนุมัติ
