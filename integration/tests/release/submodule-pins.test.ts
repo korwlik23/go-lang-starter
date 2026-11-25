@@ -1,6 +1,8 @@
+import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 import { describe, expect, it, vi } from "vitest";
+import { parse } from "yaml";
 
 import { verifyAllReleases } from "../../../scripts/release/verify-all.mjs";
 import { verifyRelease } from "../../../scripts/release/verify-release.mjs";
@@ -85,32 +87,24 @@ describe("release submodule pins", () => {
   });
 
   it("reads the parent gitlinks and checked-out child HEADs from Git", async () => {
+    // Pins come from the fixture so a release pin update needs one edit, not two.
+    const { components } = parse(await readFile(validFixturePath, "utf8")) as {
+      components: Record<"api" | "admin" | "site", { commit: string; path: string; tag: string }>;
+    };
     const results = await verifySubmodulePins({
       components: {
-        api: {
-          commit: "5dd07a64f0134cc4a952e45586dd251804fd7b94",
-          path: "api",
-          tag: "v0.1.0",
-        },
-        admin: {
-          commit: "a8273a43c870b2046a62ea523b793736f6d01c99",
-          path: "admin",
-          tag: "v0.1.0",
-        },
-        site: {
-          commit: "6a788e9f0b4e86a47eed5dd463012a63593fa542",
-          path: "site",
-          tag: "v0.1.0",
-        },
+        api: { commit: components.api.commit, path: "api", tag: components.api.tag },
+        admin: { commit: components.admin.commit, path: "admin", tag: components.admin.tag },
+        site: { commit: components.site.commit, path: "site", tag: components.site.tag },
       },
       rootDirectory: repositoryRoot,
     });
 
     expect(results).toHaveLength(3);
     expect(results.map((result) => result.gitlinkCommit)).toEqual([
-      "a8273a43c870b2046a62ea523b793736f6d01c99",
-      "5dd07a64f0134cc4a952e45586dd251804fd7b94",
-      "6a788e9f0b4e86a47eed5dd463012a63593fa542",
+      components.admin.commit,
+      components.api.commit,
+      components.site.commit,
     ]);
     expect(results.every((result) => result.headCommit === result.gitlinkCommit)).toBe(
       true,
