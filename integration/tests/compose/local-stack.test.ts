@@ -22,15 +22,17 @@ describe("C4 local Compose contract", () => {
     expect(compose.networks.database.internal).toBe(true);
   });
 
-  it("runs migrations before each matching API and avoids fixed names", () => {
-    expect(compose.services["api-postgres"].depends_on).toHaveProperty(
-      "migrate-postgres.condition",
-      "service_completed_successfully",
-    );
-    expect(compose.services["api-mariadb"].depends_on).toHaveProperty(
-      "migrate-mariadb.condition",
-      "service_completed_successfully",
-    );
+  it("runs migrations then seed before each matching API and avoids fixed names", () => {
+    for (const profile of ["postgres", "mariadb"]) {
+      expect(compose.services[`seed-${profile}`].depends_on).toHaveProperty(
+        `migrate-${profile}.condition`,
+        "service_completed_successfully",
+      );
+      expect(compose.services[`api-${profile}`].depends_on).toHaveProperty(
+        `seed-${profile}.condition`,
+        "service_completed_successfully",
+      );
+    }
     expect(source).not.toContain("container_name:");
   });
 
