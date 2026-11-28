@@ -8,40 +8,40 @@ components:
     repository: https://github.com/korwlik23/go-api-starter.git
     version: 0.1.0
     tag: v0.1.0
-    commit: 1a7ee09490a76e973b93a9326ca1d9e53a9aa663
+    commit: 9038b825f24589e36e28bbd829ea1255a6f954d5
     image: ghcr.io/korwlik23/go-api-starter@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
   admin:
     path: admin
     repository: https://github.com/korwlik23/vue-vite-admin-starter.git
     version: 0.1.0
     tag: v0.1.0
-    commit: 805df044a6c5f7ae62a580e67f13593c4e225b11
+    commit: 87a43a1953b624e5370e7af024cdfd54df4be238
     image: ghcr.io/korwlik23/vue-vite-admin-starter@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
   site:
     path: site
     repository: https://github.com/korwlik23/astro-site-starter.git
     version: 0.1.0
     tag: v0.1.0
-    commit: bb81dff1474bde39deb13b6a6a9aaa4553018a9b
+    commit: 5fd3d3581e8f5ce0fad98b21a769b0515a3200ed
     image: ghcr.io/korwlik23/astro-site-starter@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
 contracts:
   openapi:
     admin:
       version: 0.1.0
       path: api/openapi/dist/admin.openapi.yaml
-      sha256: eb063b143abfe284412a4590431b443b17bb5447b782fe5a083244baf421731f
+      sha256: a8ad6bc376280462cac444422372b4220f78bf0c1a645af6521151535c0dcdb4
     public:
       version: 0.1.0
       path: api/openapi/dist/public.openapi.yaml
-      sha256: b1b53a34a70153acc714798211a9d854d013d45e895b8dba3d41a93cbb526547
+      sha256: a04c8d90205dd1b00e9ccc7a3087131b22cdd7b209548e864d18ae27bb81c179
     siteServer:
       version: 0.1.0
       path: api/openapi/dist/site-server.openapi.yaml
-      sha256: 9056e32edd5c17af49d436df7bc021a17ba49aaa2b35684d7f9a83ac875e499c
+      sha256: c0a24cb066728057e17eda64af25a4d949797ee6f2908e386eb81347ecc96252
   localizationCatalog:
     version: 1.0.0
     path: site/src/locales/en/common.json
-    sha256: 24c11a4c9ea66ee8a3961b0662c72ed42a17d7bfacd598de539f810102fc4dae
+    sha256: 88604c0a159710229136dd5c1f103eabf5e35d666e5199931c2760793b858fda
 databaseSupport:
   - profile: postgresql
     version: "18.4"
