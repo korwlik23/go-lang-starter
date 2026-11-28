@@ -35,13 +35,6 @@ contracts:
     version: 1.0.0
     path: api/locales/catalog.schema.json
     sha256: dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
-infraStack:
-  repository: https://github.com/korwlik23/infra-stack.git
-  commit: dddddddddddddddddddddddddddddddddddddddd
-  deployScript:
-    path: scripts/deploy.sh
-    sha256: eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
-    mode: "100755"
 databaseSupport:
   - profile: postgresql
     version: "18.4"

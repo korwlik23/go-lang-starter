@@ -42,13 +42,6 @@ contracts:
     version: 1.0.0
     path: site/src/locales/en/common.json
     sha256: 24c11a4c9ea66ee8a3961b0662c72ed42a17d7bfacd598de539f810102fc4dae
-infraStack:
-  repository: https://github.com/korwlik23/infra-stack.git
-  commit: 09c59ded7e27da5c9feec489c28fee6cac149618
-  deployScript:
-    path: ops/infra-stack/api/docker-compose.yml
-    sha256: 1f86662fa690beb34583ee5654dfbcb3d0491693c92ac9e4d21ef501eaf5aa39
-    mode: "100755"
 databaseSupport:
   - profile: postgresql
     version: "18.4"

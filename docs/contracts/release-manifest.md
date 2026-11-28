@@ -1,7 +1,7 @@
 # Release Manifest Contract
 
 Release manifest เป็นหลักฐานว่า parent, child commits, images, contracts, database
-profiles และ InfraStack revision ชุดใดผ่านการตรวจร่วมกัน ไม่ใช่ไฟล์ environment และ
+profiles ชุดใดผ่านการตรวจร่วมกัน ไม่ใช่ไฟล์ environment และ
 ต้องไม่มี secrets
 
 Schema อยู่ที่ `releases/manifest.schema.json` ส่วน
@@ -17,7 +17,6 @@ Schema อยู่ที่ `releases/manifest.schema.json` ส่วน
 | `components.api/admin/site` | path, repository, independent SemVer, exact `v<version>` tag, full commit SHA และ OCI digest ref |
 | `contracts.openapi` | Admin/Public/Site-server version, relative path และ SHA-256 |
 | `contracts.localizationCatalog` | catalog schema version, relative path และ SHA-256 |
-| `infraStack` | repository, full commit SHA และ pinned `deployScript` path/checksum/mode |
 | `databaseSupport` | profile, status และ evidence ของ matrix ที่รันจริง |
 
 OCI image ต้องใช้รูป `registry/repository@sha256:<64-hex>` ห้าม mutable tag เช่น
@@ -57,30 +56,11 @@ pnpm release:verify:all -- releases/suite-v1.0.0.yaml releases/suite-v1.1.0.yaml
 CLI ไม่ค้นหรือเลือก manifest แทนผู้ใช้ เพื่อไม่ให้ release set เปลี่ยนเงียบ ๆ
 ทุก failure คืน non-zero exit code และ stable error code โดยไม่พิมพ์ secret
 
-## Deploy wrapper contract
+## Deploy
 
-`infraStack.deployScript` is a relative path to the InfraStack deploy script (normally
-`scripts/deploy.sh`), not an application Compose file. The wrapper verifies the checkout
-`HEAD`, clean worktree/index, Git mode `100755`, and SHA-256 before executing the pinned file.
-
-Each target project must provide `.env` and `docker-compose.yml`. Runtime images must use
-`APP_IMAGE_DIGEST_REF=registry/repository@sha256:<64 hex>`. API also requires
-`MIGRATE_IMAGE` with the same digest and `DEPLOY_MIGRATE=0`; the wrapper runs `api-migrate`
-separately before the service handoff.
-
-The suite command is `scripts/deploy-infra-stack.sh` and accepts only:
-
-```text
---infra-stack-dir <absolute checkout>
---release-manifest <path under releases/>
---api-project <safe compose project name>
---admin-project <safe compose project name>
---site-project <safe compose project name>
-```
-
-It fails closed when the manifest, target contract, registry digest, migration, health
-endpoint, running image ID, or target-file hash is invalid. It does not edit files in the
-checkout.
+Manifest ไม่มีข้อมูล deploy — ติดตั้งบน server ด้วย InfraStack (`infra new <ชื่อ> cms-go`)
+ตาม [infra-stack.md](../operations/infra-stack.md) · field `infraStack` เดิมถูกเอาออก
+(manifest ที่ยังมี field นี้ไม่ผ่าน schema)
 
 ## Versioning
 

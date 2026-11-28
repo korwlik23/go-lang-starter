@@ -58,7 +58,8 @@ git submodule update --init --recursive
 
 แต่ละ child repository มี version และ deployment lifecycle ของตัวเอง ส่วน release
 ของ parent จะบันทึก exact child commit, SemVer, immutable image digest, API contract
-checksum และ InfraStack revision ที่ผ่าน compatibility verification ร่วมกัน
+checksum ที่ผ่าน compatibility verification ร่วมกัน · ติดตั้งบน server: `infra new <ชื่อ> cms-go`
+(InfraStack — [docs/operations/infra-stack.md](docs/operations/infra-stack.md))
 
 ## Local quick start
 

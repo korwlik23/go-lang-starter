@@ -12,7 +12,6 @@
 - OpenAPI/catalog artifacts ถูก generate แบบ no-diff
 - images ถูก build และมี immutable OCI digest
 - database support matrix มี evidence จริง
-- exact InfraStack commit และ `scripts/deploy.sh` checksum ถูกตรวจ
 - `pnpm install --frozen-lockfile` และ `pnpm test:release` ผ่าน
 
 ## Release sequence
@@ -68,7 +67,7 @@ Rollback ใช้ parent suite tag/manifest รุ่นก่อนที่�
 
 ## Failure handling
 
-- checksum, gitlink, `HEAD`, tag หรือ InfraStack revision ไม่ตรง: หยุด release
+- checksum, gitlink, `HEAD` หรือ tag ไม่ตรง: หยุด release
 - child tag/image ยังไม่มี: ห้ามสร้าง real suite manifest เพื่อเลี่ยง placeholder
 - database profile ไม่มี evidence: ใช้ `not-tested` หรือ `not-supported`
 - hosted CI ไม่ผ่าน: ห้าม tag/publish/deploy ต่อ

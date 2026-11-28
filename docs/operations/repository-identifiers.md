@@ -79,17 +79,11 @@ API_ORIGIN=https://api.tewarach-dev.me
 Public routes เริ่มที่ `/{locale}/...`; root `/` ทำ locale negotiation แล้ว redirect
 ไป canonical localized URL
 
-## InfraStack contract source
+## InfraStack
 
-```dotenv
-INFRA_STACK_DIR=D:\infra-stack
-INFRA_STACK_REMOTE_URL=https://github.com/korwlik23/infra-stack.git
-INFRA_STACK_COMMIT=ee4df171bbc00783d2f560e8a907d60937e61782
-```
-
-Revision นี้เป็นฐานที่ใช้ตรวจ deployment contract ระหว่างการออกแบบ ไม่ได้ pin
-InfraStack ให้อยู่ revision นี้ตลอดไป ทุก implementation run ต้องตรวจ revision และ
-tracked worktree state ซ้ำก่อนแก้ integration contract
+ติดตั้งด้วย `infra new <ชื่อ> cms-go` จาก InfraStack (`https://github.com/korwlik23/infra-stack.git`)
+ไม่ pin revision ของ InfraStack — ข้อตกลงอยู่ใน `deploy/infra-stack/` ของแต่ละ repo ลูก
+([infra-stack.md](infra-stack.md))
 
 ## Gate status
 

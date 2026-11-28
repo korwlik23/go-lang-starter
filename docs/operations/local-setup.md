@@ -7,8 +7,8 @@ It supports one database profile at a time:
 - `postgres`: Docker PostgreSQL, the primary profile
 
 The script does not modify `D:\infra-stack`; that repository remains the deployment
-orchestration layer. The starter can be copied into an InfraStack project after a
-release is verified.
+orchestration layer. On a server, install the suite with `infra new <name> cms-go`
+(see [infra-stack.md](infra-stack.md)).
 
 ## Start, migrate and seed
 

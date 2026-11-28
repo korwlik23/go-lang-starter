@@ -181,7 +181,7 @@ describe("release submodule pins", () => {
       rootDirectory: repositoryRoot,
     });
 
-    expect(result.contracts).toHaveLength(5);
+    expect(result.contracts).toHaveLength(4);
     expect(result.submodules).toHaveLength(3);
   });
 });

@@ -60,7 +60,6 @@ export async function verifyManifestContracts({ manifest, rootDirectory }) {
     ["contracts.openapi.public", manifest.contracts.openapi.public],
     ["contracts.openapi.siteServer", manifest.contracts.openapi.siteServer],
     ["contracts.localizationCatalog", manifest.contracts.localizationCatalog],
-    ["infraStack.deployScript", manifest.infraStack.deployScript],
   ];
   const results = [];
 

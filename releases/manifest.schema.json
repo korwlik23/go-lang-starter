@@ -9,7 +9,6 @@
     "suite",
     "components",
     "contracts",
-    "infraStack",
     "databaseSupport"
   ],
   "properties": {
@@ -41,9 +40,6 @@
     },
     "contracts": {
       "$ref": "#/$defs/contracts"
-    },
-    "infraStack": {
-      "$ref": "#/$defs/infraStack"
     },
     "databaseSupport": {
       "type": "array",
@@ -190,46 +186,6 @@
         },
         "localizationCatalog": {
           "$ref": "#/$defs/contractArtifact"
-        }
-      }
-    },
-    "deployScript": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "path",
-        "sha256",
-        "mode"
-      ],
-      "properties": {
-        "path": {
-          "$ref": "#/$defs/relativePath"
-        },
-        "sha256": {
-          "$ref": "#/$defs/sha256"
-        },
-        "mode": {
-          "const": "100755"
-        }
-      }
-    },
-    "infraStack": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "repository",
-        "commit",
-        "deployScript"
-      ],
-      "properties": {
-        "repository": {
-          "$ref": "#/$defs/repository"
-        },
-        "commit": {
-          "$ref": "#/$defs/gitCommit"
-        },
-        "deployScript": {
-          "$ref": "#/$defs/deployScript"
         }
       }
     },
