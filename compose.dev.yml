@@ -241,6 +241,8 @@ services:
     environment:
       SITE_API_BASE_URL: http://api:8080/api/v1
       PUBLIC_SITE_URL: http://127.0.0.1:4321
+      # Dev only: opens /<locale>/themes and /<locale>/templates (always noindex).
+      SITE_THEME_GALLERY: "true"
     ports:
       - 127.0.0.1:4321:4321
     read_only: true
