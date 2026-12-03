@@ -198,6 +198,18 @@ application → HTTP → OpenAPI → ผ่าน A2
 - expiry, revoke, last-used (เขียนแบบ batched), audit ทุก create/revoke
 - auth middleware ลำดับ: session → api key; ห้าม API key ทำ mutation ที่ต้อง MFA step-up
 
+**ดีไซน์ที่ตรึงหลังอ่านโค้ด (2026-12-03):**
+- token `ak_<prefix>_<secret>` ส่งทาง `Authorization: Bearer`; lookup ด้วย prefix, เทียบ secret
+  แบบ constant-time ผ่าน `platform/crypto.TokenCodec` (domain `api_keys.secret.v1`)
+- core เพิ่ม extension point ใน `platform/middleware` โดยไม่ import api_keys: ตั้ง principal
+  session และ **permission restriction** ใน context; `RequirePermission` ปฏิเสธ permission ที่อยู่นอก
+  restriction; CSRF ข้ามเฉพาะ request ที่ยืนยันด้วย bearer และไม่มี session cookie
+- ระบบยังไม่มี MFA step-up จึงใช้กฎแทน: scope ของ key ต้องเป็น subset ของสิทธิ์ผู้สร้าง และ
+  **ห้ามมี permission ของ module `identity`, `authorization`, `accounts`, `api_keys`**
+  (key สร้าง key, เปลี่ยนสิทธิ์ หรือแตะบัญชีผู้ใช้ไม่ได้)
+- เมื่อเจ้าของ key ถูก disable หรือ authorization version เปลี่ยน key ใช้ไม่ได้ทันทีเหมือน session
+- wiring: เมื่อ module เปิด `identity.authenticate`/`identity.csrf` ถูกห่อใน app ที่เดียว
+
 ### Task B2 — `feature_flags` `[P][TDD]`
 - boolean + percentage rollout (stable hash ของ subject), flag แบบ public/admin-only
 - `GET /api/v1/public/flags` คืนเฉพาะ public flags, cacheable
@@ -329,3 +341,69 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
 
 เริ่ม Phase A ได้เมื่อ: ผู้ใช้อนุมัติเอกสารนี้, ตอบ D1–D5 ใน §5.4 และ §3 preconditions ผ่าน
 การอนุมัติไม่รวมการ tag, push release หรือ deploy
+
+## 17. สถานะงานและงานค้าง (handoff — อัปเดต 2026-12-03)
+
+> หยุดไว้ชั่วคราวตามที่ผู้ใช้สั่ง — รอสั่งให้ทำต่อ ทำต่อจากเครื่องไหนก็ได้ด้วยข้อมูลในส่วนนี้
+
+### Branch
+
+ทั้ง parent และ `api` ใช้ branch `feat/m4-optional-modules` (push แล้ว ยังไม่ merge เข้า `main`)
+parent **ยังไม่ย้าย pin** ของ `api` (ยังชี้ `9c5cfc1`) เพราะการย้าย pin ต้องอัปเดต OpenAPI lock ของ
+admin/site ด้วย ซึ่งเป็นงานตอน release — clone แล้วสลับ `api` ไป branch เอง:
+
+```sh
+git switch feat/m4-optional-modules
+git submodule update --init
+git -C api switch feat/m4-optional-modules
+```
+
+### เสร็จแล้ว
+
+| งาน | api commit | หมายเหตุ |
+|---|---|---|
+| A1 `MODULES_ENABLED` | `45e9009` | migrate ใช้ค่าเดียวกัน; เปลี่ยนค่าแล้วไม่ migrate → API ไม่ start |
+| A2 route gate + disable contract test | `45e9009` | ซ่อนได้เฉพาะ route ที่ประกาศใน manifest |
+| A4 import guard + `docs/operations/optional-modules.md` | `45e9009` | |
+| A5 `platform/outbound` (SSRF-safe client) | `f866e8a` | |
+| fix: bootstrap กับ optional module ที่ปิดอยู่ | `466ecc6` | ก่อนแก้ deploy ครั้งแรกสร้างผู้ดูแลไม่ได้ |
+| B1 โครง module + migrations 3 dialect + domain | `d55e4d2` | |
+| B1 gorm repository + integration test | `e053961` | ผ่าน PostgreSQL และ MariaDB |
+
+A3 (transactional outbox) ย้ายไปต้น M4b แล้ว (ดู §5.3)
+
+### งานค้าง — B1 `api_keys` ฝั่ง API (ทำตามลำดับ)
+
+1. **Use cases** `api/internal/modules/api_keys/application/`
+   - create: scope ⊆ effective permissions ของผู้สร้าง (ใช้ authorization evaluate), prefix 8 ตัว
+     `[a-z0-9]` สุ่มใหม่เมื่อชน `ports.ErrPrefixTaken`, secret จาก `platform/crypto.TokenCodec`
+     (key = `SESSION_TOKEN_PEPPER`, domain `api_keys.secret.v1`), คืน token เต็มครั้งเดียว
+   - list / revoke (owner-scoped), audit `api_keys.key.created` / `api_keys.key.revoked` ใน transaction เดียวกัน
+   - authenticate: parse token → `FindByPrefix` → `TokenCodec.Matches` → `UsableAt` → เจ้าของยัง active
+     และ authorization version ปัจจุบัน → `TouchLastUsed`
+2. **Core extension points** `api/internal/platform/middleware/` (ห้าม import api_keys)
+   - setter สำหรับ principal session + permission restriction ใน context
+   - `RequirePermission` (authorization transport) ปฏิเสธ permission นอก restriction
+   - CSRF ข้ามเฉพาะ request ที่ยืนยันด้วย bearer และไม่มี session cookie
+   - bearer middleware ของ api_keys; เมื่อ module เปิด ห่อ `identity.authenticate` / `identity.csrf`
+     ใน `api/internal/app` ที่เดียว
+3. **HTTP + OpenAPI + wiring**: handlers `GET/POST/DELETE /api/v1/api-keys`, spec ใน `api/openapi/modules/`,
+   รัน `pnpm run openapi:check` (ต้องมีทั้ง Node และ Go), `api/internal/app/dependencies_api_keys.go`,
+   เพิ่ม test ว่า route ที่ลงทะเบียนจริงตรงกับ `Manifest.Routes`
+4. **Admin (E2)**: หน้า api-keys ใน `admin/src/modules/api-keys/` + regenerate client (E1)
+
+ต่อจากนั้นตาม §13: B2 `feature_flags`, C1–C4 Redis, D1 metrics → ปิด M4a
+
+### วิธีรันเทสต์ (เครื่องที่ไม่มี Go/Docker ใช้ได้)
+
+- unit: `go vet ./... && go test ./...` ใน `api/` (Go 1.26.10 หรือ container `golang:1.26.10`)
+- ส่งโค้ดไปเครื่องอื่นด้วย `git diff` จาก merge-base กับ `origin/main` — อย่า copy working tree จาก
+  Windows ตรงๆ เพราะ CRLF ทำให้ test ของ shell script และ deploy template fail
+- DB integration: `bash scripts/test-db.sh --profile <postgres|mariadb> --package <pkg>` โดยตั้ง
+  `COMPOSE_PROJECT_NAME` แยก และ **ลบ volume (`docker compose ... down -v`) ก่อนทุก package**
+  — runner ไม่ลบ volume เอง และการรัน `./...` ใน database เดียวทำให้ test ปนกัน (fail แม้บน `main`)
+- ที่ fail อยู่แล้วบน `main` ก่อนเริ่ม M4: `TestModuleStateRepositoryReconcilesAtomically`
+  ("operations: invalid module reconcile") — ยังไม่ได้แก้
+- release test `verifies the fixture against the current parent checkout end to end` fail อยู่แล้ว
+  บน checkout Windows (contract checksum mismatch) แม้ api อยู่ที่ commit ที่ pin
+- gofmt แจ้งเตือน `api/internal/app/routes_identity_profile_test.go` อยู่แล้วบน `main`
