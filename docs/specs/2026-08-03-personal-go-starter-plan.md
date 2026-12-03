@@ -33,7 +33,7 @@ project. The account and permission boundaries stay reusable for a future fork.
 - **Verify:** unit/component tests for each adapter and a browser smoke flow that creates
   a page, edits it, changes workflow, and reads it from the public site.
 
-## Task 3 — Add repeatable local setup and demo seed 🟡 (foundation complete)
+## Task 3 — Add repeatable local setup and demo seed ✅
 
 - **Files:** `scripts/dev/*`, `api/cmd/bootstrap/*`, `api/internal/app/bootstrap*`,
   root `package.json`, `README.md`, local setup tests.
@@ -43,6 +43,7 @@ project. The account and permission boundaries stay reusable for a future fork.
   Production runs must reject development credentials and demo content.
 - **Implemented:** migrations/bootstrap/local permission seed and locale initialization
   are available and idempotent; demo legal/CMS fixtures are still optional follow-up.
+- **Status sync (2026-12-03):** verified in code at API `9c5cfc1` — `api/cmd/seed` and `api/internal/seed/{content,legal_content}.go`.
 - **Verify:** run setup against a fresh disposable PostgreSQL and MariaDB database,
   login with the generated local account, and rerun setup to prove idempotency.
 
@@ -60,7 +61,7 @@ project. The account and permission boundaries stay reusable for a future fork.
 - **Verify:** unit tests for each check, API authorization tests, backup dry-run/restore
   drill in a disposable environment, and Admin operations E2E smoke.
 
-## Task 5 — Harden identity, media and localization 🟡 (core slice complete)
+## Task 5 — Harden identity, media and localization ✅
 
 - **Files:** `api/internal/modules/identity/*`, `api/internal/modules/media/*`,
   `api/internal/modules/localization/*`, Admin clients/views/tests, locale bundles.
@@ -71,6 +72,7 @@ project. The account and permission boundaries stay reusable for a future fork.
 - **Implemented:** provider-neutral local mail boundary, profile/password with session
   invalidation, private media checks, full locale lifecycle and catalog import/export UI.
 - **Remaining:** SMTP/S3 adapters and optional registration/email-delivery workflow.
+- **Status sync (2026-12-03):** verified in code at API `9c5cfc1` — `platform/mail/smtp_sender.go` (opt-in, default `MAIL_DRIVER=local`), `platform/storage/s3.go`, `identity/application/auth/{register,verify_email}.go`.
 - **Verify:** unauthorized/forbidden/validation/duplicate/empty-path tests, media path
   traversal tests, locale concurrency tests, and Admin interaction tests.
 

@@ -20,7 +20,7 @@ Design ref: `docs/specs/2026-08-04-personal-baseline-additions-design.md`
 - **Change:** Add in-app notification list/read/read-all and safe local/SMTP sender ports. Wire recovery/verification delivery without returning raw tokens.
 - **Verify:** Notification service/HTTP tests, mail adapter tests, rate-limit and token-redaction tests.
 
-## Task 4 — Identity lifecycle and profile 🟡 (partial)
+## Task 4 — Identity lifecycle and profile ✅
 
 - **Files:** `api/internal/modules/identity/application/auth/register.go`, `verify_email.go`, `application/profile/**`, identity repositories/handlers/migrations, OpenAPI identity contracts, Admin identity adapters/views.
 - **Change:** Add registration, email verification, self-service profile/password operations and permission-controlled admin user create/edit/disable/reset actions.
@@ -29,6 +29,7 @@ Design ref: `docs/specs/2026-08-04-personal-baseline-additions-design.md`
 - **Remaining:** registration/email verification lifecycle and admin create/edit/reset
   workflow; these require a delivery adapter/config contract before being enabled by
   default.
+- **Status sync (2026-12-03):** verified in code at API `9c5cfc1` — registration/verify email in `identity/application/auth`, admin user create/edit/status/password reset routes in `identity/manifest.go`.
 - **Verify:** RED/GREEN HTTP tests for happy, duplicate, expired, unauthorized and forbidden flows; integration login → verify → profile smoke.
 
 ## Task 5 — Durable operations and backup ✅ (manifest/verification)
@@ -39,12 +40,13 @@ Design ref: `docs/specs/2026-08-04-personal-baseline-additions-design.md`
   creation/checksum verification. Native database dump/restore remains operator-run.
 - **Verify:** Idempotency/retry/failed-state unit tests, HTTP permission tests, command dry-run/restore fixture, no-secret output check.
 
-## Task 6 — Localization transfer and demo content 🟡 (transfer complete)
+## Task 6 — Localization transfer and demo content ✅
 
 - **Files:** `api/internal/modules/localization/application/catalog/{import,export}.go`, transport/OpenAPI contracts, Admin catalog-transfer adapter/view, bootstrap/demo seed files, Astro legal content fixtures.
 - **Change:** Add schema-validated import/export with `source=import`, version conflict handling, audit, and repeatable localized legal/demo content.
 - **Implemented now:** schema-validated API import/export and Admin JSON transfer UI.
 - **Remaining:** repeatable localized legal/demo seed fixtures.
+- **Status sync (2026-12-03):** verified in code at API `9c5cfc1` — `api/internal/seed/legal_content.go` with `legal_fixtures_test.go`.
 - **Verify:** Import/export round-trip, malformed input rejection, conflict tests, public `/th/` and `/en/` legal-page smoke.
 
 ## Task 7 — Generated clients and verification ✅ (current slice)
