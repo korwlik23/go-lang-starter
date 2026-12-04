@@ -372,7 +372,13 @@ git -C api switch feat/m4-optional-modules
 
 A3 (transactional outbox) ย้ายไปต้น M4b แล้ว (ดู §5.3)
 
-### งานค้าง — B1 `api_keys` ฝั่ง API (ทำตามลำดับ)
+### งานค้าง — B1 `api_keys` ฝั่ง API (เลื่อนออกไป — 2026-12-04)
+
+> ผู้ใช้ตัดสินใจข้าม api_keys ไปก่อน เพราะโปรเจกต์ที่จะใช้ starter ยังไม่มีระบบอื่นมาเรียก API
+> งานที่ทำแล้ว (`d55e4d2`, `e053961`) เก็บไว้ใน branch ทำต่อจากข้อ 1 ด้านล่างได้เมื่อต้องการ
+> ตอนจะ merge branch เข้า `main` ต้องเลือกว่าจะเอาโครง api_keys เข้าไปด้วย (ปิดไว้เป็นค่าเริ่มต้น)
+> หรือถอดออก — ห้าม merge module ที่ประกาศ route ไว้แต่ยังไม่มี handler โดยไม่ตัดสินใจเรื่องนี้ก่อน
+> งานถัดไปเมื่อสั่งให้ทำต่อคือ B2 `feature_flags`
 
 1. **Use cases** `api/internal/modules/api_keys/application/`
    - create: scope ⊆ effective permissions ของผู้สร้าง (ใช้ authorization evaluate), prefix 8 ตัว
@@ -392,7 +398,8 @@ A3 (transactional outbox) ย้ายไปต้น M4b แล้ว (ดู �
    เพิ่ม test ว่า route ที่ลงทะเบียนจริงตรงกับ `Manifest.Routes`
 4. **Admin (E2)**: หน้า api-keys ใน `admin/src/modules/api-keys/` + regenerate client (E1)
 
-ต่อจากนั้นตาม §13: B2 `feature_flags`, C1–C4 Redis, D1 metrics → ปิด M4a
+ลำดับเมื่อทำต่อ (ตาม §13 โดยข้าม B1): B2 `feature_flags`, C1–C4 Redis, D1 metrics → ปิด M4a
+(api_keys ไม่เป็นเงื่อนไขปิด M4a อีกต่อไป)
 
 ### วิธีรันเทสต์ (เครื่องที่ไม่มี Go/Docker ใช้ได้)
 
