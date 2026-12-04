@@ -344,19 +344,13 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
 
 ## 17. สถานะงานและงานค้าง (handoff — อัปเดต 2026-12-03)
 
-> หยุดไว้ชั่วคราวตามที่ผู้ใช้สั่ง — รอสั่งให้ทำต่อ ทำต่อจากเครื่องไหนก็ได้ด้วยข้อมูลในส่วนนี้
+> M4 ส่วนที่เหลือหยุดไว้ชั่วคราวตามที่ผู้ใช้สั่ง — รอสั่งให้ทำต่อ ทำต่อจากเครื่องไหนก็ได้ด้วยข้อมูลในส่วนนี้
 
-### Branch
+### Branch และ release
 
-ทั้ง parent และ `api` ใช้ branch `feat/m4-optional-modules` (push แล้ว ยังไม่ merge เข้า `main`)
-parent **ยังไม่ย้าย pin** ของ `api` (ยังชี้ `9c5cfc1`) เพราะการย้าย pin ต้องอัปเดต OpenAPI lock ของ
-admin/site ด้วย ซึ่งเป็นงานตอน release — clone แล้วสลับ `api` ไป branch เอง:
-
-```sh
-git switch feat/m4-optional-modules
-git submodule update --init
-git -C api switch feat/m4-optional-modules
-```
+- 2026-12-04: งานที่เสร็จ (A1, A2, A4, A5 + bootstrap fix) เข้า `main` และออก `v0.1.0` แล้ว
+  (parent tag `suite-v0.1.0`, ดู `CHANGELOG.md`) — งาน M4 ต่อจากนี้เปิด PR เข้า `main` ทีละ module
+- โครง api_keys ที่ทำไว้ (`d55e4d2`, `e053961`) อยู่ใน api branch `wip/api-keys` — ไม่อยู่ใน `main`
 
 ### เสร็จแล้ว
 
@@ -367,8 +361,10 @@ git -C api switch feat/m4-optional-modules
 | A4 import guard + `docs/operations/optional-modules.md` | `45e9009` | |
 | A5 `platform/outbound` (SSRF-safe client) | `f866e8a` | |
 | fix: bootstrap กับ optional module ที่ปิดอยู่ | `466ecc6` | ก่อนแก้ deploy ครั้งแรกสร้างผู้ดูแลไม่ได้ |
-| B1 โครง module + migrations 3 dialect + domain | `d55e4d2` | |
-| B1 gorm repository + integration test | `e053961` | ผ่าน PostgreSQL และ MariaDB |
+| test: แก้ reconcile test ที่ fail บน `main` + ไม่ผูก test กับ api_keys | `7f5e935` | |
+| `.gitattributes` ใน api (LF) | `58802bd` | release checksum บน Windows ตรงแล้ว |
+| B1 โครง module + migrations 3 dialect + domain | `d55e4d2` | branch `wip/api-keys` |
+| B1 gorm repository + integration test | `e053961` | branch `wip/api-keys`; ผ่าน PostgreSQL และ MariaDB |
 
 A3 (transactional outbox) ย้ายไปต้น M4b แล้ว (ดู §5.3)
 
@@ -409,8 +405,5 @@ A3 (transactional outbox) ย้ายไปต้น M4b แล้ว (ดู �
 - DB integration: `bash scripts/test-db.sh --profile <postgres|mariadb> --package <pkg>` โดยตั้ง
   `COMPOSE_PROJECT_NAME` แยก และ **ลบ volume (`docker compose ... down -v`) ก่อนทุก package**
   — runner ไม่ลบ volume เอง และการรัน `./...` ใน database เดียวทำให้ test ปนกัน (fail แม้บน `main`)
-- ที่ fail อยู่แล้วบน `main` ก่อนเริ่ม M4: `TestModuleStateRepositoryReconcilesAtomically`
-  ("operations: invalid module reconcile") — ยังไม่ได้แก้
-- release test `verifies the fixture against the current parent checkout end to end` fail อยู่แล้ว
-  บน checkout Windows (contract checksum mismatch) แม้ api อยู่ที่ commit ที่ pin
+- test ที่เคย fail อยู่ก่อน (module reconcile, release checksum บน Windows) แก้แล้วใน `v0.1.0`
 - gofmt แจ้งเตือน `api/internal/app/routes_identity_profile_test.go` อยู่แล้วบน `main`
