@@ -3,8 +3,13 @@
 Starter suite สำหรับพัฒนา CMS, Back Office และ public website โดยแยกแต่ละ runtime
 เป็น repository อิสระ แต่ pin เวอร์ชันที่ทำงานร่วมกันผ่าน parent Git superproject นี้
 
-> สถานะปัจจุบัน: เริ่ม implementation ระยะ repository foundation แล้ว
-> ฟีเจอร์ application ยังอยู่ระหว่างพัฒนา
+> สถานะปัจจุบัน:
+>
+> - ✅ Milestone 1–3 มี implementation ใน parent และ child repositories แล้ว; M3 บันทึกผล author → review → publish → public flow, browser smoke และ database profile checks ไว้ในแผนและ integration evidence
+> - ✅ มี local seed profiles สำหรับ foundation, permission matrix และ demo CMS พร้อม Compose/local setup lifecycle ตาม implementation ล่าสุด
+> - 🟡 Personal baseline ยังมีส่วนที่แผนระบุว่า partial: registration/email verification, Admin user create/edit/reset และ SMTP/S3 provider adapters; native database dump/restore ยังเป็นงาน operator-run
+> - 🟡 UI system remediation ทำ shared UI และ representative pilots แล้ว แต่ยังรอ visual approval ที่ Task 27; design spec ยังไม่มี approval record
+> - ⏳ Milestone 4 ยังไม่มีแผน execution `docs/specs/2026-07-27-go-lang-starter-milestone-4-plan.md`; production deploy contract มี implementation แยกแล้ว แต่ live `D:\infra-stack` deployment, immutable GHCR image digests และ hosted CI/PR ยังไม่ผ่านการยืนยัน
 
 ## Repositories
 
@@ -48,11 +53,44 @@ git submodule update --init --recursive
 
 ## Documentation
 
-- [Design specification](docs/specs/2026-07-27-go-lang-starter-design.md)
-- [Implementation plan](docs/specs/2026-07-27-go-lang-starter-implementation-plan.md)
-- [Milestone 1 plan](docs/specs/2026-07-27-go-lang-starter-milestone-1-plan.md)
-- [Repository identifiers](docs/operations/repository-identifiers.md)
-- [InfraStack deployment](docs/operations/infra-stack.md)
+### Specifications and plans
+
+- [Go starter design specification](docs/specs/2026-07-27-go-lang-starter-design.md)
+- [Go starter implementation plan](docs/specs/2026-07-27-go-lang-starter-implementation-plan.md)
+- [Milestone 1 — Foundation plan](docs/specs/2026-07-27-go-lang-starter-milestone-1-plan.md)
+- [Predecessor starter review](docs/specs/2026-07-29-predecessor-starter-review.md)
+- [Milestone 2 — Administration plan](docs/specs/2026-08-01-go-lang-starter-milestone-2-plan.md)
+- [Milestone 3 — CMS/Public plan](docs/specs/2026-08-02-go-lang-starter-milestone-3-plan.md)
+- [Personal Go Starter plan](docs/specs/2026-08-03-personal-go-starter-plan.md)
+- [Production Deploy Contract design](docs/specs/2026-08-03-production-deploy-contract-design.md)
+- [Production Deploy Contract implementation plan](docs/specs/2026-08-03-production-deploy-contract-plan.md)
+- [Admin UI Component System design](docs/specs/2026-08-04-admin-ui-components-design.md)
+- [Admin UI Component System plan](docs/specs/2026-08-04-admin-ui-components-plan.md)
+- [Personal Baseline Additions design](docs/specs/2026-08-04-personal-baseline-additions-design.md)
+- [Personal Baseline Additions plan](docs/specs/2026-08-04-personal-baseline-additions-plan.md)
+- [UI System Remediation design](docs/specs/2026-08-09-ui-system-remediation-design.md)
+- [UI System Remediation plan](docs/specs/2026-08-09-ui-system-remediation-plan.md)
+- [Comprehensive Local Seed design](docs/specs/2026-08-16-comprehensive-local-seed-design.md)
+- [Comprehensive Local Seed plan](docs/specs/2026-08-16-comprehensive-local-seed-plan.md)
+
+### Operations
+
+- [Backup and restore verification](docs/operations/backup-restore.md)
+- [Database compatibility matrix](docs/operations/database-compatibility.md)
+- [Development prerequisites](docs/operations/development-prerequisites.md)
+- [InfraStack deployment contract](docs/operations/infra-stack.md)
+- [Local development](docs/operations/local-development.md)
+- [Local setup and verification](docs/operations/local-setup.md)
+- [Milestone 3 runbook](docs/operations/milestone-3-runbook.md)
+- [Release operations](docs/operations/release.md)
+- [Repository and release identifiers](docs/operations/repository-identifiers.md)
+
+### Contracts
+
+- [Milestone 3 public rendering contract](docs/contracts/milestone-3-public-rendering.md)
+- [Milestone 3 publishing contract](docs/contracts/milestone-3-publishing.md)
+- [OpenAPI contract](docs/contracts/openapi.md)
+- [Release manifest contract](docs/contracts/release-manifest.md)
 
 ## Release policy
 
