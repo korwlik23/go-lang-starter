@@ -5,11 +5,13 @@ Starter suite สำหรับพัฒนา CMS, Back Office และ publi
 
 > สถานะปัจจุบัน:
 >
+> - ✅ Suite `v0.1.0` released on 2026-12-04; parent release pins are recorded in `CHANGELOG.md`
 > - ✅ Milestone 1–3 มี implementation ใน parent และ child repositories แล้ว; M3 บันทึกผล author → review → publish → public flow, browser smoke และ database profile checks ไว้ในแผนและ integration evidence
 > - ✅ มี local seed profiles สำหรับ foundation, permission matrix และ demo CMS พร้อม Compose/local setup lifecycle ตาม implementation ล่าสุด
-> - 🟡 Personal baseline ยังมีส่วนที่แผนระบุว่า partial: registration/email verification, Admin user create/edit/reset และ SMTP/S3 provider adapters; native database dump/restore ยังเป็นงาน operator-run
+> - 🟡 Personal baseline: registration/email verification (ปิด registration เป็นค่าเริ่มต้น), Admin user create/edit/reset และ SMTP/S3 adapters มี implementation ตาม status sync; native database dump/restore ยังเป็นงาน operator-run
 > - 🟡 UI system remediation ทำ shared UI และ representative pilots แล้ว แต่ยังรอ visual approval ที่ Task 27; design spec ยังไม่มี approval record
-> - ⏳ Milestone 4 ยังไม่มีแผน execution `docs/specs/2026-07-27-go-lang-starter-milestone-4-plan.md`; production deploy contract มี implementation แยกแล้ว แต่ live `D:\infra-stack` deployment, immutable GHCR image digests และ hosted CI/PR ยังไม่ผ่านการยืนยัน
+> - ⏸️ Milestone 4 มีแผน execution ที่อนุมัติแล้ว; แผน M4 §17 ระบุ A1/A2/A4/A5 + bootstrap fix ว่า release ใน `v0.1.0` แล้ว และเลื่อน `api_keys`; งาน M4 ที่เหลือพักไว้ตาม handoff ล่าสุด
+> - 🟡 Production deploy contract มี implementation แยกแล้ว แต่ live `D:\infra-stack` deployment, immutable GHCR image digests และ hosted CI/PR ยังไม่ผ่านการยืนยัน
 
 ## Repositories
 
@@ -61,6 +63,7 @@ git submodule update --init --recursive
 - [Predecessor starter review](docs/specs/2026-07-29-predecessor-starter-review.md)
 - [Milestone 2 — Administration plan](docs/specs/2026-08-01-go-lang-starter-milestone-2-plan.md)
 - [Milestone 3 — CMS/Public plan](docs/specs/2026-08-02-go-lang-starter-milestone-3-plan.md)
+- [Milestone 4 — Optional/Production plan](docs/specs/2026-12-03-go-lang-starter-milestone-4-plan.md)
 - [Personal Go Starter plan](docs/specs/2026-08-03-personal-go-starter-plan.md)
 - [Production Deploy Contract design](docs/specs/2026-08-03-production-deploy-contract-design.md)
 - [Production Deploy Contract implementation plan](docs/specs/2026-08-03-production-deploy-contract-plan.md)
@@ -82,6 +85,7 @@ git submodule update --init --recursive
 - [Local development](docs/operations/local-development.md)
 - [Local setup and verification](docs/operations/local-setup.md)
 - [Milestone 3 runbook](docs/operations/milestone-3-runbook.md)
+- [Optional modules](docs/operations/optional-modules.md)
 - [Release operations](docs/operations/release.md)
 - [Repository and release identifiers](docs/operations/repository-identifiers.md)
 
