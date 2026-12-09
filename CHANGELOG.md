@@ -6,7 +6,15 @@
 
 ## [Unreleased]
 
+### Added
+
+- สมัครสมาชิกเองเปิดเป็นค่าเริ่มต้น (`IDENTITY_REGISTRATION_ENABLED=true`) คนสมัครใหม่ยังไม่มี role จนกว่าผู้ดูแลจะให้ (api `5cc8a0f`)
+- Admin มีหน้า `/register`, `/forgot-password`, `/identity/activate`, `/identity/reset-password` และ `/awaiting-access` สำหรับบัญชีที่ยังไม่มี role (admin `0d66253`)
+
 ### Fixed
+
+- ลิงก์ยืนยันอีเมลและรีเซ็ตรหัสผ่านชี้ไปที่ `PUBLIC_ORIGIN` ซึ่งไม่มีหน้ารองรับ ตอนนี้ชี้ไปที่ `ADMIN_ORIGIN` (api `5cc8a0f`)
+- "ลืมรหัสผ่าน" ไม่เคยส่งอีเมลจริง ตอนนี้ส่งลิงก์รีเซ็ต (api `5cc8a0f`)
 
 - Admin Settings แสดง "Something went wrong" ทุกครั้ง: API ส่ง `Key/Value/Version` แทน `key/value/version` ตาม contract (api `500f667`)
 - Sign out ไม่ทำงาน: admin ใช้ CSRF token ก่อน login ต่อ และหลัง reload `GET /auth/csrf` สร้าง session ใหม่ทับ cookie ทำให้ทุก mutation หลัง reload ล้ม ตอนนี้ API ออก token ใหม่ให้ session เดิม (api `f91fd59`) และ admin เก็บ token ที่ได้จาก login/MFA พร้อม retry หนึ่งครั้งเมื่อเจอ `csrf_invalid` (admin `8cb6049`)
