@@ -6,6 +6,12 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Admin Settings แสดง "Something went wrong" ทุกครั้ง: API ส่ง `Key/Value/Version` แทน `key/value/version` ตาม contract (api `500f667`)
+- Sign out ไม่ทำงาน: admin ใช้ CSRF token ก่อน login ต่อ และหลัง reload `GET /auth/csrf` สร้าง session ใหม่ทับ cookie ทำให้ทุก mutation หลัง reload ล้ม ตอนนี้ API ออก token ใหม่ให้ session เดิม (api `f91fd59`) และ admin เก็บ token ที่ได้จาก login/MFA พร้อม retry หนึ่งครั้งเมื่อเจอ `csrf_invalid` (admin `8cb6049`)
+- Admin ไม่แสดงข้อความ error และ field errors จริงจาก API เพราะไม่ได้แกะ `ErrorEnvelope` (admin `576bcaa`)
+
 ## [0.1.0] - 2026-12-04
 
 เวอร์ชันแรกที่ใช้เป็น starter ได้: Milestone 1–3, ขอบเขต Personal และฐานของ optional modules (M4)
