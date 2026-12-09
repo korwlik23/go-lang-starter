@@ -10,6 +10,8 @@
 
 - สมัครสมาชิกเองเปิดเป็นค่าเริ่มต้น (`IDENTITY_REGISTRATION_ENABLED=true`) คนสมัครใหม่ยังไม่มี role จนกว่าผู้ดูแลจะให้ (api `5cc8a0f`)
 - Admin มีหน้า `/register`, `/forgot-password`, `/identity/activate`, `/identity/reset-password` และ `/awaiting-access` สำหรับบัญชีที่ยังไม่มี role (admin `0d66253`)
+- โมดูลเสริม `api_keys` (เปิดด้วย `MODULES_ENABLED=api_keys`): สร้าง API key ที่จำกัดสิทธิ์ได้ ส่งแบบ `Authorization: Bearer ak_…` ได้เฉพาะ route ที่มี permission guard สิทธิ์จริง = scope ของคีย์ ∩ สิทธิ์ปัจจุบันของเจ้าของ คีย์ถือสิทธิ์ identity/authorization/accounts/api_keys ไม่ได้ บันทึก audit `apikeys.key.created` / `apikeys.key.revoked` (api `c8f6026`)
+- Admin มีหน้า `/api-keys` สร้าง (แสดง token ครั้งเดียว) ดูรายการ และยกเลิกคีย์ เข้าจากเมนูบัญชี (admin `c0a8ec2`)
 
 ### Fixed
 

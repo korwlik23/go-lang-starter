@@ -8,28 +8,28 @@ components:
     repository: https://github.com/korwlik23/go-api-starter.git
     version: 0.1.0
     tag: v0.1.0
-    commit: 5cc8a0f44c69de5dd090a796d875aad4475e43c0
+    commit: c8f60264eedba6bcbc90f0a58a2931b98421c8c9
     image: ghcr.io/korwlik23/go-api-starter@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
   admin:
     path: admin
     repository: https://github.com/korwlik23/vue-vite-admin-starter.git
     version: 0.1.0
     tag: v0.1.0
-    commit: 0d66253dc0de655894a1b2ccef7283e7c20a5962
+    commit: c0a8ec2d34d58ed02e9335459d7ce35433bb2fc0
     image: ghcr.io/korwlik23/vue-vite-admin-starter@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
   site:
     path: site
     repository: https://github.com/korwlik23/astro-site-starter.git
     version: 0.1.0
     tag: v0.1.0
-    commit: 585cb59adfebdd49c84d052d59e93c67e016e754
+    commit: 2900a57bda1721b0f829200ca9cb715f8a35c7b9
     image: ghcr.io/korwlik23/astro-site-starter@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
 contracts:
   openapi:
     admin:
       version: 0.1.0
       path: api/openapi/dist/admin.openapi.yaml
-      sha256: eaee94612c89bb93713fc9f933862c939281dcdaaa86da8e16b162ee63cb4b9e
+      sha256: d53f3c2967f60a6894bb9c1b6d3ded5746be3c5160fa2bea71fc18cbc7082b76
     public:
       version: 0.1.0
       path: api/openapi/dist/public.openapi.yaml
