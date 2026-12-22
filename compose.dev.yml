@@ -160,6 +160,7 @@ services:
     environment:
       HTTP_ADDRESS: 0.0.0.0:8080
       MEDIA_STORAGE_ROOT: /tmp/media
+      MAIL_LOCAL_ROOT: /tmp/mail
       DB_DRIVER: postgres
       DB_FLAVOR: ""
       DB_HOST: database
@@ -193,6 +194,7 @@ services:
     environment:
       HTTP_ADDRESS: 0.0.0.0:8080
       MEDIA_STORAGE_ROOT: /tmp/media
+      MAIL_LOCAL_ROOT: /tmp/mail
       DB_DRIVER: mysql
       DB_FLAVOR: mariadb
       DB_HOST: database

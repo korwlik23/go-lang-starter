@@ -46,10 +46,11 @@ describe("C4 local Compose contract", () => {
     });
   });
 
-  it("keeps the private media root writable in read-only API containers", () => {
+  it("keeps the media and mail roots writable in read-only API containers", () => {
     for (const serviceName of ["api-postgres", "api-mariadb"]) {
       expect(compose.services[serviceName].environment).toMatchObject({
         MEDIA_STORAGE_ROOT: "/tmp/media",
+        MAIL_LOCAL_ROOT: "/tmp/mail",
       });
     }
   });

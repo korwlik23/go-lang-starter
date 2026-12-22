@@ -30,7 +30,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm test:release
-      - run: pnpm exec vitest run integration/tests/infra-stack-templates.test.ts
+      - run: pnpm exec vitest run integration/tests/compose integration/tests/structure
 
   database-stack:
     runs-on: ubuntu-24.04
@@ -46,6 +46,8 @@ jobs:
           submodules: recursive
       - name: Render profile
         run: docker compose --profile "${{ matrix.profile }}" -f compose.dev.yml config --quiet
+      - name: Generate a throwaway seed password
+        run: echo "BOOTSTRAP_PASSWORD=$(openssl rand -hex 16)" >> "$GITHUB_ENV"
       - name: Start profile
         run: docker compose --profile "${{ matrix.profile }}" -f compose.dev.yml up --build --wait
       - name: Verify suite HTTP boundaries
