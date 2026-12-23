@@ -21,7 +21,8 @@
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
     "typescript": "7.0.2",
-    "vitest": "4.1.10",
+    "vite": "8.1.7",
+    "vitest": "4.1.12",
     "yaml": "2.9.0"
   }
 }

@@ -25,6 +25,16 @@
 - Sign out ไม่ทำงาน: admin ใช้ CSRF token ก่อน login ต่อ และหลัง reload `GET /auth/csrf` สร้าง session ใหม่ทับ cookie ทำให้ทุก mutation หลัง reload ล้ม ตอนนี้ API ออก token ใหม่ให้ session เดิม (api `f91fd59`) และ admin เก็บ token ที่ได้จาก login/MFA พร้อม retry หนึ่งครั้งเมื่อเจอ `csrf_invalid` (admin `8cb6049`)
 - Admin ไม่แสดงข้อความ error และ field errors จริงจาก API เพราะไม่ได้แกะ `ErrorEnvelope` (admin `576bcaa`)
 
+### Security
+
+- suite: อัป vitest 4.1.12, vite 8.1.7 และ transitive dependencies ที่มี advisory
+- admin: อัป vite 8.1.7 (แก้ช่องโหว่รันโค้ดผ่าน dev server, GHSA-p4f5-76q4-ffq7), vitest 4.1.12 และ transitive dependencies ที่มี advisory (admin `c6d73b1`)
+- site: อัป vitest 4.1.12 และ transitive dependencies ที่มี advisory; ยังเหลือ `domutils`/`css-what` ที่มากับ astro → svgo ซึ่งต้นทางยังไม่ออกตัวแก้ (site `a2fb6ad`)
+
+### Changed
+
+- admin/site: เพิ่ม `.gitattributes` ให้ไฟล์ข้อความเป็น LF ทุกระบบ เทสต์จึงผ่านบน Windows
+
 ## [0.1.0] - 2026-12-04
 
 เวอร์ชันแรกที่ใช้เป็น starter ได้: Milestone 1–3, ขอบเขต Personal และฐานของ optional modules (M4)
@@ -69,6 +79,7 @@
 
 ### Security
 
+- suite: อัป vitest 4.1.12, vite 8.1.7 และ transitive dependencies ที่มี advisory
 - เพิ่ม hardened deployment templates สำหรับ API, Admin และ Site พร้อม release checks ที่ปฏิเสธ unsafe manifest pins และตรวจ contract checksums ก่อนใช้งาน
 
 ### Removed
