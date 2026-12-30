@@ -245,7 +245,8 @@ application → HTTP → OpenAPI → ผ่าน A2
 ## 9. Phase C — Infrastructure providers
 
 ### Task C1 — `platform/redis` client + health `[S][TDD]`
-- ใช้ `REDIS_*` ที่มีใน config แล้ว; health เป็น critical เฉพาะเมื่อมี driver ใดเลือก redis
+- ใช้ `REDIS_*` ที่มีใน config แล้ว; health เป็น critical เฉพาะเมื่อ session เลือก redis
+  (แก้ไข 2026-12-31 เดิมคือ driver ใดก็ได้; cache และ rate limit มีทางสำรอง)
 
 ### Task C2 — Redis cache adapter `[P][TDD]`
 - implement `cache.Cache` เดิม รวม tag invalidation; contract test ชุดเดียวกับ memory adapter
@@ -347,13 +348,13 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
 ### สถานะล่าสุด (2026-12-31) — ทำต่อจากตรงนี้
 
 ผู้ใช้สั่งให้ทำ M4 ที่เหลือทั้งหมดตามลำดับ ทุก repo อยู่บน `main` ไม่มี branch ค้าง
-(api `6e65a45`, admin `e1555c0`, site `51ac396`)
+(api `428f2d7`, admin `81aac4c`, site `8dae2c6`)
 
 | งาน | สถานะ |
 |---|---|
 | แก้ช่องโหว่ dependency | ✅ เสร็จ — เหลือ moderate 3 รายการใน dev dependency ของ admin (`js-beautify` → `glob`/`minimatch`) รอต้นทางแก้ |
 | B1 `api_keys`, B2 `feature_flags` | ✅ เสร็จ |
-| ช่องโหว่ของ Go 1.26.10 (`govulncheck`) | ⚠️ ค้าง — แก้ด้วย Go 1.26.12 และ `golang.org/x/net` 0.64.0 ทำเป็น commit แยก |
+| ช่องโหว่ของ Go 1.26.10 (`govulncheck`) | ✅ แก้แล้วด้วย Go 1.26.12 และ `golang.org/x/net` 0.64.0 (api `428f2d7`) |
 | C1 Redis client + health | ✅ เสร็จ (api `6e65a45`) |
 | **C2–C4 Redis** | ⏳ **ถัดไป เริ่มที่ C2** |
 | D1 metrics | ยังไม่เริ่ม — จบตัวนี้และ F1–F6 ของชุดนี้คือปิด M4a |
@@ -370,8 +371,8 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
 
 - C1 (เสร็จ): `internal/platform/redis` ถือ connection กลาง สร้างใน `internal/app/dependencies_redis.go`; เทสต์ใช้ `miniredis`
   ยังไม่เคยทดสอบกับ Redis server จริง
-- `redisProbe(client, false)` ใน `runtime_public.go`: ส่ง `true` เมื่อมี driver ที่ทำงานไม่ได้ถ้าไม่มี Redis ก่อนทำ C2/C3 ให้ตัดสินใจก่อนว่า
-  cache กับ rate limit ควรเป็น critical ไหม เพราะ §15 กำหนดให้ทั้งคู่มีทางสำรอง แต่ถ้าเป็น critical แล้ว Redis ล่ม `/readyz` จะล้มทุก instance
+- `redisProbe(client, false)` ใน `runtime_public.go`: ส่ง `true` เมื่อมี driver ที่ทำงานไม่ได้ถ้าไม่มี Redis ผู้ใช้ตัดสินใจแล้ว
+  (2026-12-31): critical เฉพาะ session (C4) ส่วน cache และ rate limit (C2/C3) ไม่ critical เพราะมีทางสำรองตาม §15
 - `SESSION_STORE` ยังไม่ถูกตรวจค่า ตั้งเป็น `redis` ตอนนี้ระบบยังใช้ database โดยไม่เตือน ให้แก้ใน C4
 - C2: ทำตาม interface `cache.Cache` (`internal/platform/cache/cache.go`); ตอนนี้สร้าง memory cache ใน `internal/app/dependencies_cms.go`
 - C3: `buildIdentityRuntime` รับ `*ratelimit.Limiter` ตรงๆ ต้องเปลี่ยนเป็น interface (`middleware.RateLimitDecider` มีอยู่แล้ว)
@@ -449,7 +450,7 @@ A3 (transactional outbox) ย้ายไปต้น M4b แล้ว (ดู �
 
 ### วิธีรันเทสต์ (เครื่องที่ไม่มี Go/Docker ใช้ได้)
 
-- unit: `go vet ./... && go test ./...` ใน `api/` (Go 1.26.10 หรือ container `golang:1.26.10`)
+- unit: `go vet ./... && go test ./...` ใน `api/` (Go 1.26.12 หรือ container `golang:1.26.12`)
 - ส่งโค้ดไปเครื่องอื่นด้วย `git diff` จาก merge-base กับ `origin/main` — อย่า copy working tree จาก
   Windows ตรงๆ เพราะ CRLF ทำให้ test ของ shell script และ deploy template fail
 - DB integration: `bash scripts/test-db.sh --profile <postgres|mariadb> --package <pkg>` โดยตั้ง

@@ -31,6 +31,7 @@
 
 ### Security
 
+- api: อัป Go 1.26.12 และ `golang.org/x/net` 0.64.0 แก้ CVE-2026-97054 (request อาจทำให้ server ล่ม), CVE-2026-97044, CVE-2026-97047, CVE-2026-97053 — `govulncheck` ไม่มีรายการค้าง (api `428f2d7`)
 - suite: อัป vitest 4.1.12, vite 8.1.7 และ transitive dependencies ที่มี advisory
 - admin: อัป vite 8.1.7 (แก้ช่องโหว่รันโค้ดผ่าน dev server, GHSA-p4f5-76q4-ffq7), vitest 4.1.12 และ transitive dependencies ที่มี advisory (admin `c6d73b1`)
 - site: อัป vitest 4.1.12 และ transitive dependencies ที่มี advisory (site `a2fb6ad`)
