@@ -18,6 +18,7 @@
 - `CACHE_STORE=redis` เก็บ cache ของข้อมูลสาธารณะใน Redis ร่วมกันทุก instance (ค่าเริ่มต้น `memory`); key ขึ้นต้นด้วย `APP_NAME` และ Redis ล่มถือเป็น cache miss (api `887bb5f`)
 - `RATE_LIMIT_STORE=redis` นับ rate limit รวมทุก instance (ค่าเริ่มต้น `memory`); Redis ล่มแล้วแต่ละ instance นับเองชั่วคราว และเปิดได้จาก `.env` ของ InfraStack (api `8893407`)
 - `SESSION_STORE=redis` เก็บ session ใน Redis (ค่าเริ่มต้น `database`); Redis ล่ม = ล็อกอินไม่ได้และ `/readyz` เป็น 503 ข้อมูลหาย = ต้องล็อกอินใหม่ ค่าอื่นที่ไม่รู้จักทำให้ API ไม่ start (api `2a12a0b`)
+- `METRICS_LISTEN` เปิด Prometheus metrics ที่ `/metrics` บน port ภายในแยกต่างหาก (ค่าเริ่มต้นปิด); port สาธารณะไม่มี `/metrics` และ label ไม่มี id, path ดิบ หรืออีเมล (api `ed8ee21`)
 
 ### Fixed
 

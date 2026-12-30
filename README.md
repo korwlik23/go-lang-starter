@@ -10,7 +10,7 @@ Starter suite สำหรับพัฒนา CMS, Back Office และ publi
 > - ✅ มี local seed profiles สำหรับ foundation, permission matrix และ demo CMS พร้อม Compose/local setup lifecycle ตาม implementation ล่าสุด
 > - 🟡 Personal baseline: registration/email verification (เปิด registration เป็นค่าเริ่มต้น; คนสมัครใหม่ยังไม่มี role), Admin user create/edit/reset และ SMTP/S3 adapters มี implementation ตาม status sync; native database dump/restore ยังเป็นงาน operator-run
 > - 🟡 UI system remediation ทำ shared UI และ representative pilots แล้ว แต่ยังรอ visual approval ที่ Task 27; design spec ยังไม่มี approval record
-> - 🚧 Milestone 4 มีแผน execution ที่อนุมัติแล้ว; แผน M4 §17 ระบุ A1/A2/A4/A5 + bootstrap fix ว่า release ใน `v0.1.0` แล้ว และ `api_keys`, `feature_flags` เสร็จใน `main` แล้ว (ปิดเป็นค่าเริ่มต้น เปิดด้วย `MODULES_ENABLED=api_keys,feature_flags`); Redis connection, cache, rate limit และ session (C1–C4) เสร็จแล้ว; งานถัดไปคือ D1
+> - 🚧 Milestone 4 มีแผน execution ที่อนุมัติแล้ว; แผน M4 §17 ระบุ A1/A2/A4/A5 + bootstrap fix ว่า release ใน `v0.1.0` แล้ว และ `api_keys`, `feature_flags` เสร็จใน `main` แล้ว (ปิดเป็นค่าเริ่มต้น เปิดด้วย `MODULES_ENABLED=api_keys,feature_flags`); Redis connection, cache, rate limit และ session (C1–C4) และ metrics (D1) เสร็จแล้ว; งานถัดไปคือ F1–F6 เพื่อปิด M4a
 > - 🟡 Production deploy contract มี implementation แยกแล้ว แต่ live `D:\infra-stack` deployment, immutable GHCR image digests และ hosted CI/PR ยังไม่ผ่านการยืนยัน
 
 ## Repositories

@@ -348,7 +348,7 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
 ### สถานะล่าสุด (2026-12-31) — ทำต่อจากตรงนี้
 
 ผู้ใช้สั่งให้ทำ M4 ที่เหลือทั้งหมดตามลำดับ ทุก repo อยู่บน `main` ไม่มี branch ค้าง
-(api `2a12a0b`, admin `006f7b1`, site `360f6ec`)
+(api `ed8ee21`, admin `b2f4a09`, site `bca96ac`)
 
 | งาน | สถานะ |
 |---|---|
@@ -359,7 +359,8 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
 | C2 Redis cache (`CACHE_STORE`) | ✅ เสร็จ (api `887bb5f`) — ดูข้อจำกัดด้านล่าง |
 | C3 Redis rate limit (`RATE_LIMIT_STORE`) | ✅ เสร็จ (api `8893407`) |
 | C4 Redis session (`SESSION_STORE`) | ✅ เสร็จ (api `2a12a0b`) |
-| **D1 metrics** | ⏳ **ถัดไป** — จบตัวนี้และ F1–F6 ของชุดนี้คือปิด M4a |
+| D1 metrics (`METRICS_LISTEN`) | ✅ เสร็จ (api `ed8ee21`) |
+| **F1–F6 ของ M4a** | ⏳ **ถัดไป** — จบแล้วคือปิด M4a |
 | M4b: A3 outbox, B3 webhooks, B4 search, B5 import_export, B6 analytics, E4–E6 | ยังไม่เริ่ม |
 | M4c: B7 oidc, B8 jwt, E3, C5 S3, D2 alert, D3 migration-fail gate, D4 container, D5 restore drill | ยังไม่เริ่ม |
 
@@ -386,6 +387,10 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
 - C4 (เสร็จ): `internal/modules/identity/adapters/redis` เลือกใน `internal/app/dependencies_session.go`; โค้ดที่แก้ session ใน transaction
   ต้องใช้ `ports.SessionWriter` ห้ามแก้ตาราง `sessions` ตรงๆ (มีเทสต์กัน) การตัดสิทธิ์ผู้ใช้อาศัย `users.authorization_version` ในฐานข้อมูล
   จึงไม่ขึ้นกับ Redis; เทสต์สัญญาฝั่งฐานข้อมูลรันเมื่อ `RUN_DATABASE_INTEGRATION_TESTS=1` (ผ่านบน MariaDB แล้ว ยังไม่ได้รันบน PostgreSQL)
+- D1 (เสร็จ): ตัวนับอยู่ใน `internal/platform/telemetry/metrics.go`, listener อยู่ใน `internal/platform/httpserver/metrics_listener.go`,
+  การต่อสายอยู่ใน `internal/app/dependencies_metrics.go`; listener ไม่มีล็อกอิน จึงห้ามเปิดออกสาธารณะ
+  บน InfraStack ต้องตั้ง `METRICS_LISTEN=0.0.0.0:9090` และเพิ่ม target `<project>:9090` ใน `monitoring/prometheus.yml` ของ infra-stack เอง
+  (ยังไม่ได้ทำ และยังไม่ได้ทดสอบกับ Prometheus จริง) ยังไม่มี metric ของ upload ตาม design §15.2
 - ใช้ Redis เครื่องเดียว ไม่ใช่ cluster และ eviction ต้องเป็น `noeviction` หรือ `volatile-*` (InfraStack ใช้ `volatile-lru`)
 - ค่าเริ่มต้นต้องเป็น database/memory เหมือนเดิม โปรเจกต์ที่ไม่ใช้ Redis ไม่ต้องติดตั้งเพิ่ม
 
