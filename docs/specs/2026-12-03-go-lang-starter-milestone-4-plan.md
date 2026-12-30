@@ -348,7 +348,7 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
 ### สถานะล่าสุด (2026-12-31) — ทำต่อจากตรงนี้
 
 ผู้ใช้สั่งให้ทำ M4 ที่เหลือทั้งหมดตามลำดับ ทุก repo อยู่บน `main` ไม่มี branch ค้าง
-(api `428f2d7`, admin `81aac4c`, site `8dae2c6`)
+(api `887bb5f`, admin `df8fb85`, site `70815e0`)
 
 | งาน | สถานะ |
 |---|---|
@@ -356,7 +356,8 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
 | B1 `api_keys`, B2 `feature_flags` | ✅ เสร็จ |
 | ช่องโหว่ของ Go 1.26.10 (`govulncheck`) | ✅ แก้แล้วด้วย Go 1.26.12 และ `golang.org/x/net` 0.64.0 (api `428f2d7`) |
 | C1 Redis client + health | ✅ เสร็จ (api `6e65a45`) |
-| **C2–C4 Redis** | ⏳ **ถัดไป เริ่มที่ C2** |
+| C2 Redis cache (`CACHE_STORE`) | ✅ เสร็จ (api `887bb5f`) — ดูข้อจำกัดด้านล่าง |
+| **C3–C4 Redis** | ⏳ **ถัดไป เริ่มที่ C3** |
 | D1 metrics | ยังไม่เริ่ม — จบตัวนี้และ F1–F6 ของชุดนี้คือปิด M4a |
 | M4b: A3 outbox, B3 webhooks, B4 search, B5 import_export, B6 analytics, E4–E6 | ยังไม่เริ่ม |
 | M4c: B7 oidc, B8 jwt, E3, C5 S3, D2 alert, D3 migration-fail gate, D4 container, D5 restore drill | ยังไม่เริ่ม |
@@ -374,7 +375,12 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
 - `redisProbe(client, false)` ใน `runtime_public.go`: ส่ง `true` เมื่อมี driver ที่ทำงานไม่ได้ถ้าไม่มี Redis ผู้ใช้ตัดสินใจแล้ว
   (2026-12-31): critical เฉพาะ session (C4) ส่วน cache และ rate limit (C2/C3) ไม่ critical เพราะมีทางสำรองตาม §15
 - `SESSION_STORE` ยังไม่ถูกตรวจค่า ตั้งเป็น `redis` ตอนนี้ระบบยังใช้ database โดยไม่เตือน ให้แก้ใน C4
-- C2: ทำตาม interface `cache.Cache` (`internal/platform/cache/cache.go`); ตอนนี้สร้าง memory cache ใน `internal/app/dependencies_cms.go`
+- C2 (เสร็จ): `internal/platform/cache/redis.go` เลือกใน `internal/app/dependencies_cache.go`; เทสต์สัญญาชุดเดียวกับ memory อยู่ใน `contract_test.go`
+- **ข้อจำกัดของ C2:** API ล้าง cache หลังแก้ข้อมูล แต่ยังไม่มี endpoint ใดอ่านหรือเขียน cache นี้ (เป็นมาตั้งแต่ M3; cache ที่ใช้จริงอยู่ใน `site/src/cms/`)
+  metric "cache hit" ของ D1 จะเป็นศูนย์จนกว่าจะต่อเข้ากับ public endpoint; ตอนต่อต้องใช้ locale id แบบตัวพิมพ์เล็กเป็น key
+  เพราะ event ของเมนูและ redirect ส่ง locale id ตามที่ client ส่งมา
+- key ของ Redis ทุกตัวต้องสร้างด้วย `client.Key(...)` (ขึ้นต้นด้วย `APP_NAME`) เพราะหลายโปรเจกต์อาจใช้ Redis เดียวกัน
+- `deploy/infra-stack/docker-compose.yml` ยังล็อก `REDIS_ENABLED: "false"` ให้เปิดเป็นตัวแปรตอน C3/C4
 - C3: `buildIdentityRuntime` รับ `*ratelimit.Limiter` ตรงๆ ต้องเปลี่ยนเป็น interface (`middleware.RateLimitDecider` มีอยู่แล้ว)
   และ secret ของ client key สุ่มใหม่ทุก process (`runtime_public.go`) ต้องใช้ค่าร่วมกันก่อน ไม่งั้นหลาย instance นับแยกกัน
 - C4 **จุดเสี่ยงด้านความปลอดภัย:** มีโค้ดที่ยกเลิก session โดยแก้ตาราง `sessions` ตรงๆ ไม่ผ่าน session repository ถ้าย้าย session

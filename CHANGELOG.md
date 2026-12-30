@@ -14,7 +14,8 @@
 - Admin มีหน้า `/api-keys` สร้าง (แสดง token ครั้งเดียว) ดูรายการ และยกเลิกคีย์ เข้าจากเมนูบัญชี (admin `c0a8ec2`)
 - โมดูลเสริม `feature_flags` (เปิดด้วย `MODULES_ENABLED=feature_flags`): flag แบบเปิด/ปิดและทยอยปล่อยเป็นเปอร์เซ็นต์ จัดการที่ `/feature-flags`, อ่านผลของผู้ใช้ที่ `GET /api/v1/me/feature-flags` และ flag สาธารณะที่ `GET /api/v1/public/flags` มี audit และกันแก้ทับกัน (api `40f420b`)
 - Admin มีหน้า `/feature-flags` (admin `f9cf85c`)
-- Redis แบบเลือกใช้ (`REDIS_ENABLED=true`, ปิดเป็นค่าเริ่มต้น): connection กลางสำหรับ driver ที่จะตามมา ยังไม่มีข้อมูลใดเก็บใน Redis, Redis ล่มไม่ทำให้ API หยุดรับ request และต้องตั้งรหัสผ่านจริงนอก development/test (api `6e65a45`)
+- Redis แบบเลือกใช้ (`REDIS_ENABLED=true`, ปิดเป็นค่าเริ่มต้น): connection กลางสำหรับ driver ที่จะตามมา Redis ล่มไม่ทำให้ API หยุดรับ request และต้องตั้งรหัสผ่านจริงนอก development/test (api `6e65a45`)
+- `CACHE_STORE=redis` เก็บ cache ของข้อมูลสาธารณะใน Redis ร่วมกันทุก instance (ค่าเริ่มต้น `memory`); key ขึ้นต้นด้วย `APP_NAME` และ Redis ล่มถือเป็น cache miss (api `887bb5f`)
 
 ### Fixed
 
@@ -22,6 +23,7 @@
 - CI ของทั้ง 4 repo: เลิกเรียกเทสต์ที่ถูกลบไปแล้ว ตั้งรหัส seed ชั่วคราว และเทสต์ของ api/admin/site ไม่พึ่ง Windows หรือ `../api` อีก
 - api image: รัน `apk upgrade` ตอน build เพื่อรับ security fix ของ Alpine ที่ออกหลัง digest ที่ pin ไว้ (api `7ecce7c`)
 - ลิงก์ยืนยันอีเมลและรีเซ็ตรหัสผ่านชี้ไปที่ `PUBLIC_ORIGIN` ซึ่งไม่มีหน้ารองรับ ตอนนี้ชี้ไปที่ `ADMIN_ORIGIN` (api `5cc8a0f`)
+- สร้างเมนูจาก Admin ได้ 500 ทุกครั้ง เพราะ API สลับ account id กับ menu id ตอนบันทึก (api `6201d9d`)
 - "ลืมรหัสผ่าน" ไม่เคยส่งอีเมลจริง ตอนนี้ส่งลิงก์รีเซ็ต (api `5cc8a0f`)
 - api: แก้เทสต์ฐานข้อมูล 2 ตัวที่ล้มบน `main` ตั้งแต่เพิ่ม `api_keys` โดยไม่มีใครเห็น เพราะ CI ไม่ได้รันเทสต์กลุ่มนี้
 
