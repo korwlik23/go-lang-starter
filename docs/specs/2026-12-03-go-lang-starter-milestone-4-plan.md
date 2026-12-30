@@ -342,13 +342,53 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
 เริ่ม Phase A ได้เมื่อ: ผู้ใช้อนุมัติเอกสารนี้, ตอบ D1–D5 ใน §5.4 และ §3 preconditions ผ่าน
 การอนุมัติไม่รวมการ tag, push release หรือ deploy
 
-## 17. สถานะงานและงานค้าง (handoff — อัปเดต 2026-12-22)
+## 17. สถานะงานและงานค้าง (handoff — อัปเดต 2026-12-30)
+
+### สถานะล่าสุด (2026-12-30) — ทำต่อจากตรงนี้
+
+ผู้ใช้สั่งให้ทำ M4 ที่เหลือทั้งหมดตามลำดับ ทุก repo อยู่บน `main` ไม่มี branch ค้าง และ CI ผ่านครบ
+(api `40f420b`, admin `f9cf85c`, site `064a92a`)
+
+| งาน | สถานะ |
+|---|---|
+| แก้ช่องโหว่ dependency | ✅ เสร็จ — เหลือ moderate 3 รายการใน dev dependency ของ admin (`js-beautify` → `glob`/`minimatch`) รอต้นทางแก้ |
+| B1 `api_keys`, B2 `feature_flags` | ✅ เสร็จ |
+| **C1–C4 Redis** | ⏳ **ถัดไป เริ่มที่ C1** ยังไม่ได้เขียนโค้ด |
+| D1 metrics | ยังไม่เริ่ม — จบตัวนี้และ F1–F6 ของชุดนี้คือปิด M4a |
+| M4b: A3 outbox, B3 webhooks, B4 search, B5 import_export, B6 analytics, E4–E6 | ยังไม่เริ่ม |
+| M4c: B7 oidc, B8 jwt, E3, C5 S3, D2 alert, D3 migration-fail gate, D4 container, D5 restore drill | ยังไม่เริ่ม |
+
+**เริ่มบนอีกเครื่อง**
+
+1. `git pull` แล้ว `git submodule update --init` จากนั้น `git switch main` และ `git pull` ใน api, admin, site
+2. `node -v` ต้อง ≥ 24.22.3
+3. เช็ก `git config user.email` ทั้ง 4 repo ให้เป็นบัญชีของ repo นี้ก่อน commit
+
+**สิ่งที่รู้แล้วสำหรับ Redis**
+
+- C1: มี `REDIS_*` ใน config แล้วแต่ยังไม่มีโค้ดใช้ และยังไม่มี Redis client ใน `go.mod`
+- C2: ทำตาม interface `cache.Cache` (`internal/platform/cache/cache.go`); ตอนนี้สร้าง memory cache ใน `internal/app/dependencies_cms.go`
+- C3: `buildIdentityRuntime` รับ `*ratelimit.Limiter` ตรงๆ ต้องเปลี่ยนเป็น interface (`middleware.RateLimitDecider` มีอยู่แล้ว)
+  และ secret ของ client key สุ่มใหม่ทุก process (`runtime_public.go`) ต้องใช้ค่าร่วมกันก่อน ไม่งั้นหลาย instance นับแยกกัน
+- C4 **จุดเสี่ยงด้านความปลอดภัย:** มีโค้ดที่ยกเลิก session โดยแก้ตาราง `sessions` ตรงๆ ไม่ผ่าน session repository ถ้าย้าย session
+  ไป Redis เฉยๆ คนที่ถูกระงับอาจใช้งานต่อได้ ต้องรวมให้ผ่านทางเดียวกัน และมี test พิสูจน์ก่อนเปิดให้ใช้ `SESSION_STORE=redis`
+  - `internal/modules/accounts/adapters/gorm/membership_query_repository.go`
+  - `internal/modules/identity/adapters/gorm/admin_user_lifecycle_repository.go` (2 จุด)
+  - `internal/modules/identity/adapters/gorm/admin_user_repository.go`
+- ค่าเริ่มต้นต้องเป็น database/memory เหมือนเดิม โปรเจกต์ที่ไม่ใช้ Redis ไม่ต้องติดตั้งเพิ่ม
+
+**ข้อควรจำ**
+
+- CI ไม่ได้รันเทสต์ฐานข้อมูล หลังเพิ่ม module ให้รันเองทั้ง PostgreSQL และ MariaDB: `internal/app`,
+  `internal/modules/operations/adapters/gorm`, `tests/migrations` และ repository ของ module นั้น
+- contract lock ของ admin/site ชี้ commit ของ api ดังนั้น push ตามลำดับ api → admin → site → parent
+- หน้า `/feature-flags` ใน Admin ผ่านเทสต์แล้ว แต่ยังไม่ได้เปิดดูในเบราว์เซอร์จริง
 
 > **2026-12-22:** B1 `api_keys` เสร็จใน `main` แล้ว (api `c8f6026`, admin `c0a8ec2`) — หัวข้อ "งานค้าง — B1"
 > ด้านล่างเก็บไว้เป็นประวัติ Branch ร่างแรก `wip/api-keys` และ `feat/m4-optional-modules`
 > (ทั้งคู่ชี้ `e053961`) เลิกใช้แล้ว B2 `feature_flags` เสร็จ 2026-12-30 งานถัดไปคือ C1–C4 Redis แล้ว D1 metrics
 
-> M4 ส่วนที่เหลือหยุดไว้ชั่วคราวตามที่ผู้ใช้สั่ง — รอสั่งให้ทำต่อ ทำต่อจากเครื่องไหนก็ได้ด้วยข้อมูลในส่วนนี้
+> ส่วนที่เหลือของ §17 ด้านล่างเป็นบันทึกเดิมก่อน 2026-12-30 ถ้าขัดกันให้ยึด "สถานะล่าสุด"
 
 ### Branch และ release
 
