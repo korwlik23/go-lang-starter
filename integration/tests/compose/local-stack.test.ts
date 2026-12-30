@@ -3,6 +3,14 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
 
+const parseEnv = (file: string): Record<string, string> =>
+  Object.fromEntries(
+    readFileSync(resolve(process.cwd(), file), "utf8")
+      .split(/\r?\n/)
+      .filter((line) => line.includes("=") && !line.startsWith("#"))
+      .map((line) => [line.slice(0, line.indexOf("=")), line.slice(line.indexOf("=") + 1)]),
+  );
+
 describe("C4 local Compose contract", () => {
   const source = readFileSync(resolve(process.cwd(), "compose.dev.yml"), "utf8");
   const apiEnvironment = readFileSync(
@@ -36,6 +44,42 @@ describe("C4 local Compose contract", () => {
     expect(source).not.toContain("container_name:");
   });
 
+  it("keeps Redis and optional modules out of the default stack", () => {
+    const full = parseEnv(".env.full.example");
+    expect(compose.services.redis.profiles).toEqual(["full"]);
+    for (const [name, service] of Object.entries(compose.services)) {
+      expect(service.depends_on ?? {}, name).not.toHaveProperty("redis");
+    }
+    for (const database of ["postgres", "mariadb"]) {
+      const api = compose.services[`api-${database}`].environment as Record<string, string>;
+      expect(api).toMatchObject({
+        REDIS_ENABLED: "${REDIS_ENABLED:-false}",
+        SESSION_STORE: "${SESSION_STORE:-database}",
+        CACHE_STORE: "${CACHE_STORE:-memory}",
+        RATE_LIMIT_STORE: "${RATE_LIMIT_STORE:-memory}",
+      });
+      expect(Object.keys(full).filter((key) => !(key in api))).toEqual([]);
+      // The API refuses to start when migrate ran with other modules.
+      for (const step of ["migrate", "seed", "api"]) {
+        expect(compose.services[`${step}-${database}`].environment).toMatchObject({
+          MODULES_ENABLED: "${MODULES_ENABLED:-}",
+        });
+      }
+    }
+  });
+
+  it("turns on every optional module in the full profile", () => {
+    const registry = readFileSync(resolve(process.cwd(), "api/internal/app/modules.go"), "utf8");
+    const optional = [...registry.matchAll(/internal\/modules\/(\w+)"/g)]
+      .map((match) => match[1])
+      .filter((id) =>
+        readFileSync(resolve(process.cwd(), `api/internal/modules/${id}/manifest.go`), "utf8")
+          .includes("modular.TierOptional"),
+      );
+    expect(optional.length).toBeGreaterThan(0);
+    expect(parseEnv(".env.full.example").MODULES_ENABLED.split(",").sort()).toEqual(optional.sort());
+  });
+
   it("keeps the local Admin origin aligned with API CORS and CSRF config", () => {
     expect(apiEnvironment).toContain("ADMIN_ORIGIN=http://127.0.0.1:5173");
     expect(apiEnvironment).toContain(
@@ -56,7 +100,7 @@ describe("C4 local Compose contract", () => {
   });
 
   it("hardens long-running application containers", () => {
-    for (const serviceName of ["api-postgres", "api-mariadb", "admin", "site"]) {
+    for (const serviceName of ["api-postgres", "api-mariadb", "admin", "site", "redis"]) {
       const service = compose.services[serviceName];
       expect(service.read_only, serviceName).toBe(true);
       expect(service.cap_drop, serviceName).toContain("ALL");

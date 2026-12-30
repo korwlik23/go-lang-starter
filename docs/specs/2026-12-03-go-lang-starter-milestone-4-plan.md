@@ -348,7 +348,7 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
 ### สถานะล่าสุด (2026-12-31) — ทำต่อจากตรงนี้
 
 ผู้ใช้สั่งให้ทำ M4 ที่เหลือทั้งหมดตามลำดับ ทุก repo อยู่บน `main` ไม่มี branch ค้าง
-(api `ed8ee21`, admin `b2f4a09`, site `bca96ac`)
+(api `4e55727`, admin `5689080`, site `250b9dd`)
 
 | งาน | สถานะ |
 |---|---|
@@ -360,8 +360,8 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
 | C3 Redis rate limit (`RATE_LIMIT_STORE`) | ✅ เสร็จ (api `8893407`) |
 | C4 Redis session (`SESSION_STORE`) | ✅ เสร็จ (api `2a12a0b`) |
 | D1 metrics (`METRICS_LISTEN`) | ✅ เสร็จ (api `ed8ee21`) |
-| **F1–F6 ของ M4a** | ⏳ **ถัดไป** — จบแล้วคือปิด M4a |
-| M4b: A3 outbox, B3 webhooks, B4 search, B5 import_export, B6 analytics, E4–E6 | ยังไม่เริ่ม |
+| F1–F6 ของ M4a | ✅ เสร็จในเครื่อง (api `4e55727`) — รอ CI job `postgres-full` ผ่านครั้งแรกจึงถือว่าปิด M4a |
+| **M4b** (เริ่มที่ A3): A3 outbox, B3 webhooks, B4 search, B5 import_export, B6 analytics, E4–E6 | ยังไม่เริ่ม |
 | M4c: B7 oidc, B8 jwt, E3, C5 S3, D2 alert, D3 migration-fail gate, D4 container, D5 restore drill | ยังไม่เริ่ม |
 
 **เริ่มบนอีกเครื่อง**
@@ -386,11 +386,17 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
   มาจาก `AUTH_ATTEMPT_FINGERPRINT_KEY` ทุก instance จึงต้องใช้ค่านี้ตรงกัน; ตอน Redis ล่มแต่ละ instance นับเองและลองต่อใหม่ทุก 5 วินาที
 - C4 (เสร็จ): `internal/modules/identity/adapters/redis` เลือกใน `internal/app/dependencies_session.go`; โค้ดที่แก้ session ใน transaction
   ต้องใช้ `ports.SessionWriter` ห้ามแก้ตาราง `sessions` ตรงๆ (มีเทสต์กัน) การตัดสิทธิ์ผู้ใช้อาศัย `users.authorization_version` ในฐานข้อมูล
-  จึงไม่ขึ้นกับ Redis; เทสต์สัญญาฝั่งฐานข้อมูลรันเมื่อ `RUN_DATABASE_INTEGRATION_TESTS=1` (ผ่านบน MariaDB แล้ว ยังไม่ได้รันบน PostgreSQL)
+  จึงไม่ขึ้นกับ Redis; เทสต์สัญญาฝั่งฐานข้อมูลรันเมื่อ `RUN_DATABASE_INTEGRATION_TESTS=1` (ผ่านทั้ง MariaDB และ PostgreSQL)
 - D1 (เสร็จ): ตัวนับอยู่ใน `internal/platform/telemetry/metrics.go`, listener อยู่ใน `internal/platform/httpserver/metrics_listener.go`,
   การต่อสายอยู่ใน `internal/app/dependencies_metrics.go`; listener ไม่มีล็อกอิน จึงห้ามเปิดออกสาธารณะ
   บน InfraStack ต้องตั้ง `METRICS_LISTEN=0.0.0.0:9090` และเพิ่ม target `<project>:9090` ใน `monitoring/prometheus.yml` ของ infra-stack เอง
   (ยังไม่ได้ทำ และยังไม่ได้ทดสอบกับ Prometheus จริง) ยังไม่มี metric ของ upload ตาม design §15.2
+- F1: profile `full` มีเฉพาะ Redis; MinIO และ Keycloak ย้ายไปเพิ่มพร้อม C5/B7 เพราะยังไม่มีโค้ดที่ใช้ CI job `postgres-full`
+  จะเป็นการทดสอบกับ Redis จริงครั้งแรก (เครื่อง dev ไม่มี Docker)
+- F2/F3 (2026-12-31): เทสต์ฐานข้อมูลทั้ง 8 แพ็กเกจผ่านบน PostgreSQL 16.14 และ MariaDB 10.11.16 ไม่มีตัวที่ถูกข้าม
+  รวม session contract และ `TestModuleMatrixRunsTheRealAPI`; เพิ่มโมดูลใหม่แล้วเทสต์นี้ครอบคลุมเอง แต่ต้องเติมชื่อใน `.env.full.example`
+- F4 (2026-12-31): เรียก API จริงแล้วไม่พบ API key, รหัสผ่าน, cookie หรืออีเมลใน log/metrics; พบและแก้ log ของ SQL (api `d1939c5`)
+  SSRF มีเทสต์ใน `internal/platform/outbound`; webhook signature และ OIDC state replay ทดสอบพร้อม B3/B7
 - ใช้ Redis เครื่องเดียว ไม่ใช่ cluster และ eviction ต้องเป็น `noeviction` หรือ `volatile-*` (InfraStack ใช้ `volatile-lru`)
 - ค่าเริ่มต้นต้องเป็น database/memory เหมือนเดิม โปรเจกต์ที่ไม่ใช้ Redis ไม่ต้องติดตั้งเพิ่ม
 

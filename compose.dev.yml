@@ -42,6 +42,27 @@ services:
       database:
         aliases: [database]
 
+  # Optional services. Start with: --env-file .env.full.example --profile full
+  redis:
+    profiles: [full]
+    image: docker.io/library/redis:7.4.12-alpine3.22@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    restart: unless-stopped
+    user: redis
+    command: [redis-server, --requirepass, development-only-redis-password, --save, "", --maxmemory, 64mb, --maxmemory-policy, volatile-lru]
+    environment:
+      REDISCLI_AUTH: development-only-redis-password
+    healthcheck:
+      test: [CMD-SHELL, "redis-cli ping | grep -q PONG"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    read_only: true
+    tmpfs:
+      - /data:size=16m,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [database]
+
   migrate-postgres:
     profiles: [postgres]
     build:
@@ -51,6 +72,7 @@ services:
     entrypoint: [/app/migrate]
     env_file: [api/.env.example]
     environment:
+      MODULES_ENABLED: ${MODULES_ENABLED:-}
       DB_DRIVER: postgres
       DB_FLAVOR: ""
       DB_HOST: database
@@ -75,6 +97,7 @@ services:
     entrypoint: [/app/seed]
     env_file: [api/.env.example]
     environment:
+      MODULES_ENABLED: ${MODULES_ENABLED:-}
       APP_ENV: development
       SEED_PROFILE: ${SEED_PROFILE:-full-local}
       SEED_ACCOUNT_ID: ${SEED_ACCOUNT_ID:-9987d065-2c1d-5791-b1fe-8ca97ba35895}
@@ -105,6 +128,7 @@ services:
     entrypoint: [/app/migrate]
     env_file: [api/.env.example]
     environment:
+      MODULES_ENABLED: ${MODULES_ENABLED:-}
       DB_DRIVER: mysql
       DB_FLAVOR: mariadb
       DB_HOST: database
@@ -129,6 +153,7 @@ services:
     entrypoint: [/app/seed]
     env_file: [api/.env.example]
     environment:
+      MODULES_ENABLED: ${MODULES_ENABLED:-}
       APP_ENV: development
       SEED_PROFILE: ${SEED_PROFILE:-full-local}
       SEED_ACCOUNT_ID: ${SEED_ACCOUNT_ID:-9987d065-2c1d-5791-b1fe-8ca97ba35895}
@@ -159,6 +184,13 @@ services:
     env_file: [api/.env.example]
     environment:
       HTTP_ADDRESS: 0.0.0.0:8080
+      MODULES_ENABLED: ${MODULES_ENABLED:-}
+      REDIS_ENABLED: ${REDIS_ENABLED:-false}
+      REDIS_ADDRESS: redis:6379
+      REDIS_PASSWORD: development-only-redis-password
+      SESSION_STORE: ${SESSION_STORE:-database}
+      CACHE_STORE: ${CACHE_STORE:-memory}
+      RATE_LIMIT_STORE: ${RATE_LIMIT_STORE:-memory}
       MEDIA_STORAGE_ROOT: /tmp/media
       MAIL_LOCAL_ROOT: /tmp/mail
       DB_DRIVER: postgres
@@ -193,6 +225,13 @@ services:
     env_file: [api/.env.example]
     environment:
       HTTP_ADDRESS: 0.0.0.0:8080
+      MODULES_ENABLED: ${MODULES_ENABLED:-}
+      REDIS_ENABLED: ${REDIS_ENABLED:-false}
+      REDIS_ADDRESS: redis:6379
+      REDIS_PASSWORD: development-only-redis-password
+      SESSION_STORE: ${SESSION_STORE:-database}
+      CACHE_STORE: ${CACHE_STORE:-memory}
+      RATE_LIMIT_STORE: ${RATE_LIMIT_STORE:-memory}
       MEDIA_STORAGE_ROOT: /tmp/media
       MAIL_LOCAL_ROOT: /tmp/mail
       DB_DRIVER: mysql

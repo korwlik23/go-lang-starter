@@ -38,6 +38,19 @@ docker compose --profile mariadb -f compose.dev.yml up --build -d
 docker compose --profile mariadb -f compose.dev.yml ps
 ```
 
+## Start with every optional module and Redis
+
+```powershell
+Set-Location D:\go-lang-starter
+docker compose --env-file .env.full.example --profile postgres --profile full -f compose.dev.yml up --build -d
+```
+
+ใช้ `--profile mariadb` แทน `postgres` ได้ ใส่ `--env-file` และ profile ชุดเดิมทุกคำสั่ง รวมถึง `down`
+การสลับระหว่างโหมดนี้กับโหมดปกติทำให้ทุกคนต้องล็อกอินใหม่ เพราะ session ย้ายที่เก็บ
+MinIO และ Keycloak ยังไม่มีในโหมดนี้ จะเพิ่มพร้อมงาน S3 (C5) และ OIDC (B7)
+
+## ลำดับการเริ่ม
+
 Compose จะรอ database healthcheck, รัน `/app/migrate` ให้สำเร็จ แล้วจึงเริ่ม API
 
 ## One-time bootstrap

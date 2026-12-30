@@ -19,6 +19,8 @@
 - `RATE_LIMIT_STORE=redis` นับ rate limit รวมทุก instance (ค่าเริ่มต้น `memory`); Redis ล่มแล้วแต่ละ instance นับเองชั่วคราว และเปิดได้จาก `.env` ของ InfraStack (api `8893407`)
 - `SESSION_STORE=redis` เก็บ session ใน Redis (ค่าเริ่มต้น `database`); Redis ล่ม = ล็อกอินไม่ได้และ `/readyz` เป็น 503 ข้อมูลหาย = ต้องล็อกอินใหม่ ค่าอื่นที่ไม่รู้จักทำให้ API ไม่ start (api `2a12a0b`)
 - `METRICS_LISTEN` เปิด Prometheus metrics ที่ `/metrics` บน port ภายในแยกต่างหาก (ค่าเริ่มต้นปิด); port สาธารณะไม่มี `/metrics` และ label ไม่มี id, path ดิบ หรืออีเมล (api `ed8ee21`)
+- `compose.dev.yml` มี profile `full` ที่เปิด Redis และโมดูลเสริมทุกตัวด้วย `.env.full.example`; ค่าเริ่มต้นไม่เปลี่ยนและไม่ใช้ Redis
+- เทสต์เปิด API จริงกับฐานข้อมูลจริงทุกแบบ: ไม่มีโมดูลเสริม, ทีละตัว, ทุกตัว และปิดกลับ (api `4e55727`)
 
 ### Fixed
 
@@ -26,6 +28,7 @@
 - CI ของทั้ง 4 repo: เลิกเรียกเทสต์ที่ถูกลบไปแล้ว ตั้งรหัส seed ชั่วคราว และเทสต์ของ api/admin/site ไม่พึ่ง Windows หรือ `../api` อีก
 - api image: รัน `apk upgrade` ตอน build เพื่อรับ security fix ของ Alpine ที่ออกหลัง digest ที่ pin ไว้ (api `7ecce7c`)
 - ลิงก์ยืนยันอีเมลและรีเซ็ตรหัสผ่านชี้ไปที่ `PUBLIC_ORIGIN` ซึ่งไม่มีหน้ารองรับ ตอนนี้ชี้ไปที่ `ADMIN_ORIGIN` (api `5cc8a0f`)
+- ความปลอดภัย: log ของ SQL พิมพ์ค่าจริง เช่น อีเมลที่ล็อกอินไม่สำเร็จ และ hash ของรหัสผ่านเมื่อคำสั่งช้าหรือพัง ตอนนี้ log ไม่มีค่าเหล่านี้ แต่ log เก่าอาจยังมีอยู่ (api `d1939c5`)
 - ความปลอดภัย: ระงับสมาชิกบน MariaDB/MySQL แล้ว session เดิมไม่ถูกยกเลิก (PostgreSQL ไม่เป็น) (api `fb052a1`)
 - สร้างเมนูจาก Admin ได้ 500 ทุกครั้ง เพราะ API สลับ account id กับ menu id ตอนบันทึก (api `6201d9d`)
 - "ลืมรหัสผ่าน" ไม่เคยส่งอีเมลจริง ตอนนี้ส่งลิงก์รีเซ็ต (api `5cc8a0f`)

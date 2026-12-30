@@ -38,18 +38,26 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [postgres, mariadb]
+        include:
+          - name: postgres
+            options: --profile postgres
+          - name: mariadb
+            options: --profile mariadb
+          - name: postgres-full
+            options: --env-file .env.full.example --profile postgres --profile full
+            full: true
+    name: database-stack (${{ matrix.name }})
     steps:
       - name: Checkout pinned suite
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           submodules: recursive
       - name: Render profile
-        run: docker compose --profile "${{ matrix.profile }}" -f compose.dev.yml config --quiet
+        run: docker compose ${{ matrix.options }} -f compose.dev.yml config --quiet
       - name: Generate a throwaway seed password
         run: echo "BOOTSTRAP_PASSWORD=$(openssl rand -hex 16)" >> "$GITHUB_ENV"
       - name: Start profile
-        run: docker compose --profile "${{ matrix.profile }}" -f compose.dev.yml up --build --wait
+        run: docker compose ${{ matrix.options }} -f compose.dev.yml up --build --wait
       - name: Verify suite HTTP boundaries
         shell: bash
         run: |
@@ -59,9 +67,21 @@ jobs:
           test "$(curl --fail --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:4321/healthz)" = "200"
           test "$(curl --fail --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:4321/th/)" = "200"
           test "$(curl --fail --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:4321/en/)" = "200"
+      - name: Verify optional modules and Redis are off by default
+        if: ${{ !matrix.full }}
+        run: test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/api/v1/public/flags)" = "404"
+      - name: Verify optional modules and sessions in Redis
+        if: matrix.full
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/api/v1/public/flags)" = "200"
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/api/v1/api-keys)" = "401"
+          curl --fail --silent --output /dev/null http://127.0.0.1:8080/api/v1/auth/csrf
+          docker compose ${{ matrix.options }} -f compose.dev.yml exec -T redis redis-cli --scan | grep --quiet session
       - name: Show logs on failure
         if: failure()
-        run: docker compose --profile "${{ matrix.profile }}" -f compose.dev.yml logs --no-color
+        run: docker compose ${{ matrix.options }} -f compose.dev.yml logs --no-color
       - name: Stop profile
         if: always()
-        run: docker compose --profile "${{ matrix.profile }}" -f compose.dev.yml down
+        run: docker compose ${{ matrix.options }} -f compose.dev.yml down
