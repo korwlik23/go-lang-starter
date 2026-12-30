@@ -16,6 +16,7 @@
 - Admin มีหน้า `/feature-flags` (admin `f9cf85c`)
 - Redis แบบเลือกใช้ (`REDIS_ENABLED=true`, ปิดเป็นค่าเริ่มต้น): connection กลางสำหรับ driver ที่จะตามมา Redis ล่มไม่ทำให้ API หยุดรับ request และต้องตั้งรหัสผ่านจริงนอก development/test (api `6e65a45`)
 - `CACHE_STORE=redis` เก็บ cache ของข้อมูลสาธารณะใน Redis ร่วมกันทุก instance (ค่าเริ่มต้น `memory`); key ขึ้นต้นด้วย `APP_NAME` และ Redis ล่มถือเป็น cache miss (api `887bb5f`)
+- `RATE_LIMIT_STORE=redis` นับ rate limit รวมทุก instance (ค่าเริ่มต้น `memory`); Redis ล่มแล้วแต่ละ instance นับเองชั่วคราว และเปิดได้จาก `.env` ของ InfraStack (api `8893407`)
 
 ### Fixed
 

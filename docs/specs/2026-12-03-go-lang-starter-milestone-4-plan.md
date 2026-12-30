@@ -348,7 +348,7 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
 ### สถานะล่าสุด (2026-12-31) — ทำต่อจากตรงนี้
 
 ผู้ใช้สั่งให้ทำ M4 ที่เหลือทั้งหมดตามลำดับ ทุก repo อยู่บน `main` ไม่มี branch ค้าง
-(api `887bb5f`, admin `df8fb85`, site `70815e0`)
+(api `8893407`, admin `0558137`, site `3387daa`)
 
 | งาน | สถานะ |
 |---|---|
@@ -357,7 +357,8 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
 | ช่องโหว่ของ Go 1.26.10 (`govulncheck`) | ✅ แก้แล้วด้วย Go 1.26.12 และ `golang.org/x/net` 0.64.0 (api `428f2d7`) |
 | C1 Redis client + health | ✅ เสร็จ (api `6e65a45`) |
 | C2 Redis cache (`CACHE_STORE`) | ✅ เสร็จ (api `887bb5f`) — ดูข้อจำกัดด้านล่าง |
-| **C3–C4 Redis** | ⏳ **ถัดไป เริ่มที่ C3** |
+| C3 Redis rate limit (`RATE_LIMIT_STORE`) | ✅ เสร็จ (api `8893407`) |
+| **C4 Redis session** | ⏳ **ถัดไป** |
 | D1 metrics | ยังไม่เริ่ม — จบตัวนี้และ F1–F6 ของชุดนี้คือปิด M4a |
 | M4b: A3 outbox, B3 webhooks, B4 search, B5 import_export, B6 analytics, E4–E6 | ยังไม่เริ่ม |
 | M4c: B7 oidc, B8 jwt, E3, C5 S3, D2 alert, D3 migration-fail gate, D4 container, D5 restore drill | ยังไม่เริ่ม |
@@ -380,9 +381,9 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
   metric "cache hit" ของ D1 จะเป็นศูนย์จนกว่าจะต่อเข้ากับ public endpoint; ตอนต่อต้องใช้ locale id แบบตัวพิมพ์เล็กเป็น key
   เพราะ event ของเมนูและ redirect ส่ง locale id ตามที่ client ส่งมา
 - key ของ Redis ทุกตัวต้องสร้างด้วย `client.Key(...)` (ขึ้นต้นด้วย `APP_NAME`) เพราะหลายโปรเจกต์อาจใช้ Redis เดียวกัน
-- `deploy/infra-stack/docker-compose.yml` ยังล็อก `REDIS_ENABLED: "false"` ให้เปิดเป็นตัวแปรตอน C3/C4
-- C3: `buildIdentityRuntime` รับ `*ratelimit.Limiter` ตรงๆ ต้องเปลี่ยนเป็น interface (`middleware.RateLimitDecider` มีอยู่แล้ว)
-  และ secret ของ client key สุ่มใหม่ทุก process (`runtime_public.go`) ต้องใช้ค่าร่วมกันก่อน ไม่งั้นหลาย instance นับแยกกัน
+- `deploy/infra-stack`: เปิด Redis ได้จาก `.env` แล้ว (ปิดเป็นค่าเริ่มต้น); C4 ต้องเพิ่ม `SESSION_STORE` ที่ยังล็อกเป็น `database`
+- C3 (เสร็จ): `internal/platform/ratelimit/redis.go` + `fallback.go` เลือกใน `internal/app/dependencies_rate_limit.go`; key ของ client
+  มาจาก `AUTH_ATTEMPT_FINGERPRINT_KEY` ทุก instance จึงต้องใช้ค่านี้ตรงกัน; ตอน Redis ล่มแต่ละ instance นับเองและลองต่อใหม่ทุก 5 วินาที
 - C4 **จุดเสี่ยงด้านความปลอดภัย:** มีโค้ดที่ยกเลิก session โดยแก้ตาราง `sessions` ตรงๆ ไม่ผ่าน session repository ถ้าย้าย session
   ไป Redis เฉยๆ คนที่ถูกระงับอาจใช้งานต่อได้ ต้องรวมให้ผ่านทางเดียวกัน และมี test พิสูจน์ก่อนเปิดให้ใช้ `SESSION_STORE=redis`
   - `internal/modules/accounts/adapters/gorm/membership_query_repository.go`
