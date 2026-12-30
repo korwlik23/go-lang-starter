@@ -12,6 +12,8 @@
 - Admin มีหน้า `/register`, `/forgot-password`, `/identity/activate`, `/identity/reset-password` และ `/awaiting-access` สำหรับบัญชีที่ยังไม่มี role (admin `0d66253`)
 - โมดูลเสริม `api_keys` (เปิดด้วย `MODULES_ENABLED=api_keys`): สร้าง API key ที่จำกัดสิทธิ์ได้ ส่งแบบ `Authorization: Bearer ak_…` ได้เฉพาะ route ที่มี permission guard สิทธิ์จริง = scope ของคีย์ ∩ สิทธิ์ปัจจุบันของเจ้าของ คีย์ถือสิทธิ์ identity/authorization/accounts/api_keys ไม่ได้ บันทึก audit `apikeys.key.created` / `apikeys.key.revoked` (api `c8f6026`)
 - Admin มีหน้า `/api-keys` สร้าง (แสดง token ครั้งเดียว) ดูรายการ และยกเลิกคีย์ เข้าจากเมนูบัญชี (admin `c0a8ec2`)
+- โมดูลเสริม `feature_flags` (เปิดด้วย `MODULES_ENABLED=feature_flags`): flag แบบเปิด/ปิดและทยอยปล่อยเป็นเปอร์เซ็นต์ จัดการที่ `/feature-flags`, อ่านผลของผู้ใช้ที่ `GET /api/v1/me/feature-flags` และ flag สาธารณะที่ `GET /api/v1/public/flags` มี audit และกันแก้ทับกัน (api `40f420b`)
+- Admin มีหน้า `/feature-flags` (admin `f9cf85c`)
 
 ### Fixed
 
@@ -20,6 +22,7 @@
 - api image: รัน `apk upgrade` ตอน build เพื่อรับ security fix ของ Alpine ที่ออกหลัง digest ที่ pin ไว้ (api `7ecce7c`)
 - ลิงก์ยืนยันอีเมลและรีเซ็ตรหัสผ่านชี้ไปที่ `PUBLIC_ORIGIN` ซึ่งไม่มีหน้ารองรับ ตอนนี้ชี้ไปที่ `ADMIN_ORIGIN` (api `5cc8a0f`)
 - "ลืมรหัสผ่าน" ไม่เคยส่งอีเมลจริง ตอนนี้ส่งลิงก์รีเซ็ต (api `5cc8a0f`)
+- api: แก้เทสต์ฐานข้อมูล 2 ตัวที่ล้มบน `main` ตั้งแต่เพิ่ม `api_keys` โดยไม่มีใครเห็น เพราะ CI ไม่ได้รันเทสต์กลุ่มนี้
 
 - Admin Settings แสดง "Something went wrong" ทุกครั้ง: API ส่ง `Key/Value/Version` แทน `key/value/version` ตาม contract (api `500f667`)
 - Sign out ไม่ทำงาน: admin ใช้ CSRF token ก่อน login ต่อ และหลัง reload `GET /auth/csrf` สร้าง session ใหม่ทับ cookie ทำให้ทุก mutation หลัง reload ล้ม ตอนนี้ API ออก token ใหม่ให้ session เดิม (api `f91fd59`) และ admin เก็บ token ที่ได้จาก login/MFA พร้อม retry หนึ่งครั้งเมื่อเจอ `csrf_invalid` (admin `8cb6049`)
@@ -29,7 +32,9 @@
 
 - suite: อัป vitest 4.1.12, vite 8.1.7 และ transitive dependencies ที่มี advisory
 - admin: อัป vite 8.1.7 (แก้ช่องโหว่รันโค้ดผ่าน dev server, GHSA-p4f5-76q4-ffq7), vitest 4.1.12 และ transitive dependencies ที่มี advisory (admin `c6d73b1`)
-- site: อัป vitest 4.1.12 และ transitive dependencies ที่มี advisory; ยังเหลือ `domutils`/`css-what` ที่มากับ astro → svgo ซึ่งต้นทางยังไม่ออกตัวแก้ (site `a2fb6ad`)
+- site: อัป vitest 4.1.12 และ transitive dependencies ที่มี advisory (site `a2fb6ad`)
+- site: override `css-select` 7.0.0, `css-what` 8.1.0, `domutils` 4.1.2 เพราะ svgo 4.1.0 ยังใช้ตัวที่มีช่องโหว่ (high 2 รายการ); อัป eslint 10.17.0 และ typescript-eslint 8.77.0 — audit ไม่มีรายการค้าง (site `16bfd04`)
+- admin: อัป eslint, typescript-eslint และ @vue/test-utils; production ไม่มี advisory ค้าง เหลือ moderate 3 รายการใน dev dependency (`js-beautify` → `glob`/`minimatch`) ที่ต้นทางยังไม่แก้ (admin `69abfb1`)
 
 ### Changed
 

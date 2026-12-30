@@ -8,11 +8,10 @@ starter ไปไม่ต้องแบกสิ่งที่ไม่ได
 ตั้งใน `.env` ของ api แล้วรัน migrate ใหม่ (deploy ผ่าน InfraStack รัน migrate ให้ทุกครั้งอยู่แล้ว)
 
 ```dotenv
-MODULES_ENABLED=feature_flags,webhooks   # ว่าง = ปิดทั้งหมด
+MODULES_ENABLED=api_keys,feature_flags   # ว่าง = ปิดทั้งหมด
 ```
 
-> `v0.1.0` ยังไม่มี optional module ให้เปิด — ระบบเปิด/ปิดพร้อมแล้ว module แรกจะมากับ M4
-> (ชื่อในตัวอย่างคือ module ที่วางแผนไว้)
+> module ที่มีแล้วใน `main`: `api_keys`, `feature_flags` (`v0.1.0` ยังไม่มี)
 
 - ใส่ได้เฉพาะ optional module; ใส่ชื่อที่ไม่รู้จักหรือ core/default module → API ไม่ start และบอกชื่อที่ผิด
 - module ที่พึ่ง optional module อื่นต้องใส่ตัวที่พึ่งด้วย — ระบบไม่เปิดให้เองแบบเงียบๆ
