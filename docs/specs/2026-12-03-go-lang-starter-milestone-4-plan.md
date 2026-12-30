@@ -348,7 +348,7 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
 ### สถานะล่าสุด (2026-12-31) — ทำต่อจากตรงนี้
 
 ผู้ใช้สั่งให้ทำ M4 ที่เหลือทั้งหมดตามลำดับ ทุก repo อยู่บน `main` ไม่มี branch ค้าง
-(api `4e55727`, admin `5689080`, site `250b9dd`)
+(api `889455a`, admin `deb1aa5`, site `e2ef425`)
 
 | งาน | สถานะ |
 |---|---|
@@ -360,8 +360,9 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
 | C3 Redis rate limit (`RATE_LIMIT_STORE`) | ✅ เสร็จ (api `8893407`) |
 | C4 Redis session (`SESSION_STORE`) | ✅ เสร็จ (api `2a12a0b`) |
 | D1 metrics (`METRICS_LISTEN`) | ✅ เสร็จ (api `ed8ee21`) |
-| F1–F6 ของ M4a | ✅ เสร็จในเครื่อง (api `4e55727`) — รอ CI job `postgres-full` ผ่านครั้งแรกจึงถือว่าปิด M4a |
-| **M4b** (เริ่มที่ A3): A3 outbox, B3 webhooks, B4 search, B5 import_export, B6 analytics, E4–E6 | ยังไม่เริ่ม |
+| F1–F6 ของ M4a | ✅ เสร็จ (api `4e55727`) — CI job `postgres-full` ผ่านกับ Redis จริงแล้ว **ปิด M4a** |
+| A3 outbox (งานแรกของ M4b) | ✅ เสร็จ (api `d795302`) — ดูหมายเหตุ A3 ด้านล่าง |
+| **M4b** ที่เหลือ (เริ่มที่ B3): B3 webhooks, B4 search, B5 import_export, B6 analytics, E4–E6 | ยังไม่เริ่ม |
 | M4c: B7 oidc, B8 jwt, E3, C5 S3, D2 alert, D3 migration-fail gate, D4 container, D5 restore drill | ยังไม่เริ่ม |
 
 **เริ่มบนอีกเครื่อง**
@@ -373,7 +374,7 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
 **สิ่งที่รู้แล้วสำหรับ Redis**
 
 - C1 (เสร็จ): `internal/platform/redis` ถือ connection กลาง สร้างใน `internal/app/dependencies_redis.go`; เทสต์ใช้ `miniredis`
-  ยังไม่เคยทดสอบกับ Redis server จริง
+  และ CI job `postgres-full` ทดสอบกับ Redis server จริง
 - `redisProbe(client, false)` ใน `runtime_public.go`: ส่ง `true` เมื่อมี driver ที่ทำงานไม่ได้ถ้าไม่มี Redis ผู้ใช้ตัดสินใจแล้ว
   (2026-12-31): critical เฉพาะ session (C4) ส่วน cache และ rate limit (C2/C3) ไม่ critical เพราะมีทางสำรองตาม §15
 - C2 (เสร็จ): `internal/platform/cache/redis.go` เลือกใน `internal/app/dependencies_cache.go`; เทสต์สัญญาชุดเดียวกับ memory อยู่ใน `contract_test.go`
@@ -392,11 +393,18 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
   บน InfraStack ต้องตั้ง `METRICS_LISTEN=0.0.0.0:9090` และเพิ่ม target `<project>:9090` ใน `monitoring/prometheus.yml` ของ infra-stack เอง
   (ยังไม่ได้ทำ และยังไม่ได้ทดสอบกับ Prometheus จริง) ยังไม่มี metric ของ upload ตาม design §15.2
 - F1: profile `full` มีเฉพาะ Redis; MinIO และ Keycloak ย้ายไปเพิ่มพร้อม C5/B7 เพราะยังไม่มีโค้ดที่ใช้ CI job `postgres-full`
-  จะเป็นการทดสอบกับ Redis จริงครั้งแรก (เครื่อง dev ไม่มี Docker)
+  ทดสอบกับ Redis จริง (เครื่อง dev ไม่มี Docker)
 - F2/F3 (2026-12-31): เทสต์ฐานข้อมูลทั้ง 8 แพ็กเกจผ่านบน PostgreSQL 16.14 และ MariaDB 10.11.16 ไม่มีตัวที่ถูกข้าม
   รวม session contract และ `TestModuleMatrixRunsTheRealAPI`; เพิ่มโมดูลใหม่แล้วเทสต์นี้ครอบคลุมเอง แต่ต้องเติมชื่อใน `.env.full.example`
 - F4 (2026-12-31): เรียก API จริงแล้วไม่พบ API key, รหัสผ่าน, cookie หรืออีเมลใน log/metrics; พบและแก้ log ของ SQL (api `d1939c5`)
   SSRF มีเทสต์ใน `internal/platform/outbound`; webhook signature และ OIDC state replay ทดสอบพร้อม B3/B7
+- A3 (เสร็จ): สัญญาอยู่ใน `internal/platform/events`, การเก็บและส่งอยู่ใน module operations, งานเบื้องหลังรันใน process ของ API
+  ทุก 5 วินาที (`internal/app/background_jobs.go`); ผู้รับ event ใหม่ส่งเข้า `eventOutbox.dispatcher` ใน `runtime_public.go`
+  ตอนนี้ยังไม่มีผู้รับ event จึงถูกทำเครื่องหมายว่าส่งแล้วและลบหลัง 7 วัน; `account.created` มาจาก bootstrap เท่านั้น
+  และยังไม่มี `account.disabled` เพราะระบบยังปิด account ไม่ได้
+- **ค้างอยู่ รอผู้ใช้ตัดสินใจ:** (1) `unpublish_at` ถูกบันทึกแต่ไม่มีอะไรเอาเนื้อหาลงตามเวลา (2) ไม่มีโค้ดใดสร้าง revision แรก
+  หน้าประวัติจึงว่างและ rollback ใช้ไม่ได้; ก่อนเปิดใช้ต้องตรวจสิทธิ์ publish ตอน rollback กลับไป revision ที่เผยแพร่แล้ว
+  เพราะตอนนี้ route ตรวจแค่ `publishing.revisions.rollback.own`
 - ใช้ Redis เครื่องเดียว ไม่ใช่ cluster และ eviction ต้องเป็น `noeviction` หรือ `volatile-*` (InfraStack ใช้ `volatile-lru`)
 - ค่าเริ่มต้นต้องเป็น database/memory เหมือนเดิม โปรเจกต์ที่ไม่ใช้ Redis ไม่ต้องติดตั้งเพิ่ม
 

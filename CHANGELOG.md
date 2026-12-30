@@ -21,9 +21,13 @@
 - `METRICS_LISTEN` เปิด Prometheus metrics ที่ `/metrics` บน port ภายในแยกต่างหาก (ค่าเริ่มต้นปิด); port สาธารณะไม่มี `/metrics` และ label ไม่มี id, path ดิบ หรืออีเมล (api `ed8ee21`)
 - `compose.dev.yml` มี profile `full` ที่เปิด Redis และโมดูลเสริมทุกตัวด้วย `.env.full.example`; ค่าเริ่มต้นไม่เปลี่ยนและไม่ใช้ Redis
 - เทสต์เปิด API จริงกับฐานข้อมูลจริงทุกแบบ: ไม่มีโมดูลเสริม, ทีละตัว, ทุกตัว และปิดกลับ (api `4e55727`)
+- api: event ของระบบ (`content.published`, `content.unpublished`, `content.deleted`, `media.finalized`, `account.created`) เก็บใน `outbox_events` ใน transaction เดียวกับการแก้ข้อมูล แล้วส่งซ้ำได้จนสำเร็จ; งานเบื้องหลังรันใน API เอง ไม่ต้องมี worker แยก ต้องรัน migrate ก่อนเปิดเวอร์ชันนี้ (api `d795302`)
 
 ### Fixed
 
+- ตั้งเวลาเผยแพร่ใช้งานได้จริง: เดิมสร้างตารางเวลาได้ 500 ทุกครั้ง และไม่มีอะไรเผยแพร่เมื่อถึงเวลา (api `889455a`)
+- แก้เนื้อหาที่เผยแพร่แล้ว นำกลับมาเผยแพร่ใหม่ได้: เดิมทุกขั้นตอนได้ 409 และหน้าหายจากเว็บถาวร; เนื้อหาที่ค้างอยู่ให้กดบันทึกอีกครั้ง (api `c5d38fb`)
+- เปิดหน้าแก้ไขเนื้อหาใน Admin ได้: เดิม API ตอบ 404 ทุกครั้ง (api `0b05f2a`)
 - `compose.dev.yml`: API ไม่ start เพราะสร้างโฟลเดอร์เมลใน container แบบ read-only ไม่ได้ ตอนนี้ใช้ `/tmp/mail` (เมลทดสอบหายเมื่อ container ถูกสร้างใหม่)
 - CI ของทั้ง 4 repo: เลิกเรียกเทสต์ที่ถูกลบไปแล้ว ตั้งรหัส seed ชั่วคราว และเทสต์ของ api/admin/site ไม่พึ่ง Windows หรือ `../api` อีก
 - api image: รัน `apk upgrade` ตอน build เพื่อรับ security fix ของ Alpine ที่ออกหลัง digest ที่ pin ไว้ (api `7ecce7c`)
