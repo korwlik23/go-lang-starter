@@ -14,6 +14,7 @@
 - Admin มีหน้า `/api-keys` สร้าง (แสดง token ครั้งเดียว) ดูรายการ และยกเลิกคีย์ เข้าจากเมนูบัญชี (admin `c0a8ec2`)
 - โมดูลเสริม `feature_flags` (เปิดด้วย `MODULES_ENABLED=feature_flags`): flag แบบเปิด/ปิดและทยอยปล่อยเป็นเปอร์เซ็นต์ จัดการที่ `/feature-flags`, อ่านผลของผู้ใช้ที่ `GET /api/v1/me/feature-flags` และ flag สาธารณะที่ `GET /api/v1/public/flags` มี audit และกันแก้ทับกัน (api `40f420b`)
 - Admin มีหน้า `/feature-flags` (admin `f9cf85c`)
+- Redis แบบเลือกใช้ (`REDIS_ENABLED=true`, ปิดเป็นค่าเริ่มต้น): connection กลางสำหรับ driver ที่จะตามมา ยังไม่มีข้อมูลใดเก็บใน Redis, Redis ล่มไม่ทำให้ API หยุดรับ request และต้องตั้งรหัสผ่านจริงนอก development/test (api `6e65a45`)
 
 ### Fixed
 

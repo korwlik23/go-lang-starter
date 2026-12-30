@@ -342,18 +342,20 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
 เริ่ม Phase A ได้เมื่อ: ผู้ใช้อนุมัติเอกสารนี้, ตอบ D1–D5 ใน §5.4 และ §3 preconditions ผ่าน
 การอนุมัติไม่รวมการ tag, push release หรือ deploy
 
-## 17. สถานะงานและงานค้าง (handoff — อัปเดต 2026-12-30)
+## 17. สถานะงานและงานค้าง (handoff — อัปเดต 2026-12-31)
 
-### สถานะล่าสุด (2026-12-30) — ทำต่อจากตรงนี้
+### สถานะล่าสุด (2026-12-31) — ทำต่อจากตรงนี้
 
-ผู้ใช้สั่งให้ทำ M4 ที่เหลือทั้งหมดตามลำดับ ทุก repo อยู่บน `main` ไม่มี branch ค้าง และ CI ผ่านครบ
-(api `40f420b`, admin `f9cf85c`, site `064a92a`)
+ผู้ใช้สั่งให้ทำ M4 ที่เหลือทั้งหมดตามลำดับ ทุก repo อยู่บน `main` ไม่มี branch ค้าง
+(api `6e65a45`, admin `e1555c0`, site `51ac396`)
 
 | งาน | สถานะ |
 |---|---|
 | แก้ช่องโหว่ dependency | ✅ เสร็จ — เหลือ moderate 3 รายการใน dev dependency ของ admin (`js-beautify` → `glob`/`minimatch`) รอต้นทางแก้ |
 | B1 `api_keys`, B2 `feature_flags` | ✅ เสร็จ |
-| **C1–C4 Redis** | ⏳ **ถัดไป เริ่มที่ C1** ยังไม่ได้เขียนโค้ด |
+| ช่องโหว่ของ Go 1.26.10 (`govulncheck`) | ⚠️ ค้าง — แก้ด้วย Go 1.26.12 และ `golang.org/x/net` 0.64.0 ทำเป็น commit แยก |
+| C1 Redis client + health | ✅ เสร็จ (api `6e65a45`) |
+| **C2–C4 Redis** | ⏳ **ถัดไป เริ่มที่ C2** |
 | D1 metrics | ยังไม่เริ่ม — จบตัวนี้และ F1–F6 ของชุดนี้คือปิด M4a |
 | M4b: A3 outbox, B3 webhooks, B4 search, B5 import_export, B6 analytics, E4–E6 | ยังไม่เริ่ม |
 | M4c: B7 oidc, B8 jwt, E3, C5 S3, D2 alert, D3 migration-fail gate, D4 container, D5 restore drill | ยังไม่เริ่ม |
@@ -366,7 +368,11 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
 
 **สิ่งที่รู้แล้วสำหรับ Redis**
 
-- C1: มี `REDIS_*` ใน config แล้วแต่ยังไม่มีโค้ดใช้ และยังไม่มี Redis client ใน `go.mod`
+- C1 (เสร็จ): `internal/platform/redis` ถือ connection กลาง สร้างใน `internal/app/dependencies_redis.go`; เทสต์ใช้ `miniredis`
+  ยังไม่เคยทดสอบกับ Redis server จริง
+- `redisProbe(client, false)` ใน `runtime_public.go`: ส่ง `true` เมื่อมี driver ที่ทำงานไม่ได้ถ้าไม่มี Redis ก่อนทำ C2/C3 ให้ตัดสินใจก่อนว่า
+  cache กับ rate limit ควรเป็น critical ไหม เพราะ §15 กำหนดให้ทั้งคู่มีทางสำรอง แต่ถ้าเป็น critical แล้ว Redis ล่ม `/readyz` จะล้มทุก instance
+- `SESSION_STORE` ยังไม่ถูกตรวจค่า ตั้งเป็น `redis` ตอนนี้ระบบยังใช้ database โดยไม่เตือน ให้แก้ใน C4
 - C2: ทำตาม interface `cache.Cache` (`internal/platform/cache/cache.go`); ตอนนี้สร้าง memory cache ใน `internal/app/dependencies_cms.go`
 - C3: `buildIdentityRuntime` รับ `*ratelimit.Limiter` ตรงๆ ต้องเปลี่ยนเป็น interface (`middleware.RateLimitDecider` มีอยู่แล้ว)
   และ secret ของ client key สุ่มใหม่ทุก process (`runtime_public.go`) ต้องใช้ค่าร่วมกันก่อน ไม่งั้นหลาย instance นับแยกกัน
@@ -386,7 +392,7 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
 
 > **2026-12-22:** B1 `api_keys` เสร็จใน `main` แล้ว (api `c8f6026`, admin `c0a8ec2`) — หัวข้อ "งานค้าง — B1"
 > ด้านล่างเก็บไว้เป็นประวัติ Branch ร่างแรก `wip/api-keys` และ `feat/m4-optional-modules`
-> (ทั้งคู่ชี้ `e053961`) เลิกใช้แล้ว B2 `feature_flags` เสร็จ 2026-12-30 งานถัดไปคือ C1–C4 Redis แล้ว D1 metrics
+> (ทั้งคู่ชี้ `e053961`) เลิกใช้แล้ว B2 `feature_flags` เสร็จ 2026-12-30
 
 > ส่วนที่เหลือของ §17 ด้านล่างเป็นบันทึกเดิมก่อน 2026-12-30 ถ้าขัดกันให้ยึด "สถานะล่าสุด"
 
