@@ -17,6 +17,7 @@
 - Redis แบบเลือกใช้ (`REDIS_ENABLED=true`, ปิดเป็นค่าเริ่มต้น): connection กลางสำหรับ driver ที่จะตามมา Redis ล่มไม่ทำให้ API หยุดรับ request และต้องตั้งรหัสผ่านจริงนอก development/test (api `6e65a45`)
 - `CACHE_STORE=redis` เก็บ cache ของข้อมูลสาธารณะใน Redis ร่วมกันทุก instance (ค่าเริ่มต้น `memory`); key ขึ้นต้นด้วย `APP_NAME` และ Redis ล่มถือเป็น cache miss (api `887bb5f`)
 - `RATE_LIMIT_STORE=redis` นับ rate limit รวมทุก instance (ค่าเริ่มต้น `memory`); Redis ล่มแล้วแต่ละ instance นับเองชั่วคราว และเปิดได้จาก `.env` ของ InfraStack (api `8893407`)
+- `SESSION_STORE=redis` เก็บ session ใน Redis (ค่าเริ่มต้น `database`); Redis ล่ม = ล็อกอินไม่ได้และ `/readyz` เป็น 503 ข้อมูลหาย = ต้องล็อกอินใหม่ ค่าอื่นที่ไม่รู้จักทำให้ API ไม่ start (api `2a12a0b`)
 
 ### Fixed
 
@@ -24,6 +25,7 @@
 - CI ของทั้ง 4 repo: เลิกเรียกเทสต์ที่ถูกลบไปแล้ว ตั้งรหัส seed ชั่วคราว และเทสต์ของ api/admin/site ไม่พึ่ง Windows หรือ `../api` อีก
 - api image: รัน `apk upgrade` ตอน build เพื่อรับ security fix ของ Alpine ที่ออกหลัง digest ที่ pin ไว้ (api `7ecce7c`)
 - ลิงก์ยืนยันอีเมลและรีเซ็ตรหัสผ่านชี้ไปที่ `PUBLIC_ORIGIN` ซึ่งไม่มีหน้ารองรับ ตอนนี้ชี้ไปที่ `ADMIN_ORIGIN` (api `5cc8a0f`)
+- ความปลอดภัย: ระงับสมาชิกบน MariaDB/MySQL แล้ว session เดิมไม่ถูกยกเลิก (PostgreSQL ไม่เป็น) (api `fb052a1`)
 - สร้างเมนูจาก Admin ได้ 500 ทุกครั้ง เพราะ API สลับ account id กับ menu id ตอนบันทึก (api `6201d9d`)
 - "ลืมรหัสผ่าน" ไม่เคยส่งอีเมลจริง ตอนนี้ส่งลิงก์รีเซ็ต (api `5cc8a0f`)
 - api: แก้เทสต์ฐานข้อมูล 2 ตัวที่ล้มบน `main` ตั้งแต่เพิ่ม `api_keys` โดยไม่มีใครเห็น เพราะ CI ไม่ได้รันเทสต์กลุ่มนี้

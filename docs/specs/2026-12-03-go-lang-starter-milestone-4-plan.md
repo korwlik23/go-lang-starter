@@ -348,7 +348,7 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
 ### สถานะล่าสุด (2026-12-31) — ทำต่อจากตรงนี้
 
 ผู้ใช้สั่งให้ทำ M4 ที่เหลือทั้งหมดตามลำดับ ทุก repo อยู่บน `main` ไม่มี branch ค้าง
-(api `8893407`, admin `0558137`, site `3387daa`)
+(api `2a12a0b`, admin `006f7b1`, site `360f6ec`)
 
 | งาน | สถานะ |
 |---|---|
@@ -358,8 +358,8 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
 | C1 Redis client + health | ✅ เสร็จ (api `6e65a45`) |
 | C2 Redis cache (`CACHE_STORE`) | ✅ เสร็จ (api `887bb5f`) — ดูข้อจำกัดด้านล่าง |
 | C3 Redis rate limit (`RATE_LIMIT_STORE`) | ✅ เสร็จ (api `8893407`) |
-| **C4 Redis session** | ⏳ **ถัดไป** |
-| D1 metrics | ยังไม่เริ่ม — จบตัวนี้และ F1–F6 ของชุดนี้คือปิด M4a |
+| C4 Redis session (`SESSION_STORE`) | ✅ เสร็จ (api `2a12a0b`) |
+| **D1 metrics** | ⏳ **ถัดไป** — จบตัวนี้และ F1–F6 ของชุดนี้คือปิด M4a |
 | M4b: A3 outbox, B3 webhooks, B4 search, B5 import_export, B6 analytics, E4–E6 | ยังไม่เริ่ม |
 | M4c: B7 oidc, B8 jwt, E3, C5 S3, D2 alert, D3 migration-fail gate, D4 container, D5 restore drill | ยังไม่เริ่ม |
 
@@ -375,20 +375,18 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
   ยังไม่เคยทดสอบกับ Redis server จริง
 - `redisProbe(client, false)` ใน `runtime_public.go`: ส่ง `true` เมื่อมี driver ที่ทำงานไม่ได้ถ้าไม่มี Redis ผู้ใช้ตัดสินใจแล้ว
   (2026-12-31): critical เฉพาะ session (C4) ส่วน cache และ rate limit (C2/C3) ไม่ critical เพราะมีทางสำรองตาม §15
-- `SESSION_STORE` ยังไม่ถูกตรวจค่า ตั้งเป็น `redis` ตอนนี้ระบบยังใช้ database โดยไม่เตือน ให้แก้ใน C4
 - C2 (เสร็จ): `internal/platform/cache/redis.go` เลือกใน `internal/app/dependencies_cache.go`; เทสต์สัญญาชุดเดียวกับ memory อยู่ใน `contract_test.go`
 - **ข้อจำกัดของ C2:** API ล้าง cache หลังแก้ข้อมูล แต่ยังไม่มี endpoint ใดอ่านหรือเขียน cache นี้ (เป็นมาตั้งแต่ M3; cache ที่ใช้จริงอยู่ใน `site/src/cms/`)
   metric "cache hit" ของ D1 จะเป็นศูนย์จนกว่าจะต่อเข้ากับ public endpoint; ตอนต่อต้องใช้ locale id แบบตัวพิมพ์เล็กเป็น key
   เพราะ event ของเมนูและ redirect ส่ง locale id ตามที่ client ส่งมา
 - key ของ Redis ทุกตัวต้องสร้างด้วย `client.Key(...)` (ขึ้นต้นด้วย `APP_NAME`) เพราะหลายโปรเจกต์อาจใช้ Redis เดียวกัน
-- `deploy/infra-stack`: เปิด Redis ได้จาก `.env` แล้ว (ปิดเป็นค่าเริ่มต้น); C4 ต้องเพิ่ม `SESSION_STORE` ที่ยังล็อกเป็น `database`
+- `deploy/infra-stack`: เปิด Redis ได้จาก `.env` แล้ว (ปิดเป็นค่าเริ่มต้น) รวม `SESSION_STORE`
 - C3 (เสร็จ): `internal/platform/ratelimit/redis.go` + `fallback.go` เลือกใน `internal/app/dependencies_rate_limit.go`; key ของ client
   มาจาก `AUTH_ATTEMPT_FINGERPRINT_KEY` ทุก instance จึงต้องใช้ค่านี้ตรงกัน; ตอน Redis ล่มแต่ละ instance นับเองและลองต่อใหม่ทุก 5 วินาที
-- C4 **จุดเสี่ยงด้านความปลอดภัย:** มีโค้ดที่ยกเลิก session โดยแก้ตาราง `sessions` ตรงๆ ไม่ผ่าน session repository ถ้าย้าย session
-  ไป Redis เฉยๆ คนที่ถูกระงับอาจใช้งานต่อได้ ต้องรวมให้ผ่านทางเดียวกัน และมี test พิสูจน์ก่อนเปิดให้ใช้ `SESSION_STORE=redis`
-  - `internal/modules/accounts/adapters/gorm/membership_query_repository.go`
-  - `internal/modules/identity/adapters/gorm/admin_user_lifecycle_repository.go` (2 จุด)
-  - `internal/modules/identity/adapters/gorm/admin_user_repository.go`
+- C4 (เสร็จ): `internal/modules/identity/adapters/redis` เลือกใน `internal/app/dependencies_session.go`; โค้ดที่แก้ session ใน transaction
+  ต้องใช้ `ports.SessionWriter` ห้ามแก้ตาราง `sessions` ตรงๆ (มีเทสต์กัน) การตัดสิทธิ์ผู้ใช้อาศัย `users.authorization_version` ในฐานข้อมูล
+  จึงไม่ขึ้นกับ Redis; เทสต์สัญญาฝั่งฐานข้อมูลรันเมื่อ `RUN_DATABASE_INTEGRATION_TESTS=1` (ผ่านบน MariaDB แล้ว ยังไม่ได้รันบน PostgreSQL)
+- ใช้ Redis เครื่องเดียว ไม่ใช่ cluster และ eviction ต้องเป็น `noeviction` หรือ `volatile-*` (InfraStack ใช้ `volatile-lru`)
 - ค่าเริ่มต้นต้องเป็น database/memory เหมือนเดิม โปรเจกต์ที่ไม่ใช้ Redis ไม่ต้องติดตั้งเพิ่ม
 
 **ข้อควรจำ**
