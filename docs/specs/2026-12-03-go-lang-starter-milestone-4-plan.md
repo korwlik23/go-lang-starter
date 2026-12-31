@@ -348,7 +348,7 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
 ### สถานะล่าสุด (2026-12-31) — ทำต่อจากตรงนี้
 
 ผู้ใช้สั่งให้ทำ M4 ที่เหลือทั้งหมดตามลำดับ ทุก repo อยู่บน `main` ไม่มี branch ค้าง
-(api `f332284`, admin `35642d6`, site `d27c069`)
+(api `dd413bb`, admin `a1eb848`, site `bfe6ac8`)
 
 | งาน | สถานะ |
 |---|---|
@@ -363,7 +363,8 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
 | F1–F6 ของ M4a | ✅ เสร็จ (api `4e55727`) — CI job `postgres-full` ผ่านกับ Redis จริงแล้ว **ปิด M4a** |
 | A3 outbox (งานแรกของ M4b) | ✅ เสร็จ (api `d795302`) — ดูหมายเหตุ A3 ด้านล่าง |
 | B3 webhooks + หน้า Admin | ✅ เสร็จ (api `c4a8511`) — ดูหมายเหตุ B3 ด้านล่าง |
-| **M4b** ที่เหลือ (เริ่มที่ B4): B4 search, B5 import_export, B6 analytics, E4–E6 | ยังไม่เริ่ม |
+| B4 search + หน้า Admin | ✅ เสร็จ (api `dd413bb`) — ดูหมายเหตุ B4 ด้านล่าง |
+| **M4b** ที่เหลือ: E5 หน้าค้นหาบน Site, B5 import_export, B6 analytics, E4, E6 | ยังไม่เริ่ม |
 | M4c: B7 oidc, B8 jwt, E3, C5 S3, D2 alert, D3 migration-fail gate, D4 container, D5 restore drill | ยังไม่เริ่ม |
 
 **เริ่มบนอีกเครื่อง**
@@ -407,6 +408,10 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
 - B3 webhooks: ลายเซ็นตาม Standard Webhooks; ส่งจริงผ่าน `platform/outbound` ไม่ตาม redirect; ลองใหม่ 10 ครั้งใน ~8.5 ชั่วโมง;
   ยอมแพ้ 5 รายการติดกัน → ปิดเอง; secret เข้ารหัสด้วย `WEBHOOK_ENCRYPTION_KEYS_B64` (ต้องตั้งเฉพาะเมื่อเปิด module);
   งานส่งมี loop แยก ปลายทางช้าไม่ทำให้การตั้งเวลาเผยแพร่ช้า; `account.disabled` ยังไม่มีเพราะยังไม่มีต้นทางของ event
+- B4 search: **ไม่ใช้** `tsvector`/`FULLTEXT` ตาม D2 เพราะแยกคำไทยไม่ได้ (ผู้ใช้อนุมัติ) — ตัดข้อความเป็นชิ้น 2 ตัวอักษรในตาราง
+  `search_grams` แล้วตรวจซ้ำด้วยข้อความจริง ผลเหมือนกันทุก database; สถานะเผยแพร่อ่านจากเนื้อหาจริงทุกครั้ง ไม่เชื่อดัชนี;
+  subscribe event + งานไล่เก็บเบื้องหลัง (ของเดิม ฉบับร่าง และ rebuild); ไม่ทำ `SEARCH_DRIVER` เพราะมี adapter เดียว (เปลี่ยนได้ที่ port `SearchIndex`);
+  manifest route ใช้ permission ของ module ที่ประกาศพึ่งพาได้แล้ว
 - **ค้างอยู่ รอผู้ใช้ตัดสินใจ:** ไม่มีโค้ดใดสร้าง revision แรก
   หน้าประวัติจึงว่างและ rollback ใช้ไม่ได้; ก่อนเปิดใช้ต้องตรวจสิทธิ์ publish ตอน rollback กลับไป revision ที่เผยแพร่แล้ว
   เพราะตอนนี้ route ตรวจแค่ `publishing.revisions.rollback.own`

@@ -8,12 +8,14 @@ starter ไปไม่ต้องแบกสิ่งที่ไม่ได
 ตั้งใน `.env` ของ api แล้วรัน migrate ใหม่ (deploy ผ่าน InfraStack รัน migrate ให้ทุกครั้งอยู่แล้ว)
 
 ```dotenv
-MODULES_ENABLED=api_keys,feature_flags,webhooks   # ว่าง = ปิดทั้งหมด
+MODULES_ENABLED=api_keys,feature_flags,search,webhooks   # ว่าง = ปิดทั้งหมด
 ```
 
-> module ที่มีแล้วใน `main`: `api_keys`, `feature_flags`, `webhooks` (`v0.1.0` ยังไม่มี)
+> module ที่มีแล้วใน `main`: `api_keys`, `feature_flags`, `search`, `webhooks` (`v0.1.0` ยังไม่มี)
 >
 > `webhooks` ต้องตั้ง `WEBHOOK_ENCRYPTION_KEYS_B64` ด้วย (`1:` ตามด้วยผลของ `openssl rand -base64 32`) ไม่ตั้ง → API ไม่ start
+>
+> `search` ไม่ต้องตั้งค่าเพิ่ม; ค้นหาแบบสาธารณะทำงานเมื่อตั้ง `PUBLIC_ACCOUNT_ID` และเนื้อหาเดิมจะถูกทำดัชนีให้เองหลังเปิด
 
 - ใส่ได้เฉพาะ optional module; ใส่ชื่อที่ไม่รู้จักหรือ core/default module → API ไม่ start และบอกชื่อที่ผิด
 - module ที่พึ่ง optional module อื่นต้องใส่ตัวที่พึ่งด้วย — ระบบไม่เปิดให้เองแบบเงียบๆ
