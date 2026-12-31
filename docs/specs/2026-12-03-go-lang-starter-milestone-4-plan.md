@@ -348,7 +348,7 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
 ### สถานะล่าสุด (2026-12-31) — ทำต่อจากตรงนี้
 
 ผู้ใช้สั่งให้ทำ M4 ที่เหลือทั้งหมดตามลำดับ ทุก repo อยู่บน `main` ไม่มี branch ค้าง
-(api `dd413bb`, admin `a1eb848`, site `92d2581`)
+(api `5de043d`, admin `939052c`, site `01966f2`) **M4 ปิดแล้ว 2027-01-01 — เตรียมออก 0.2.0**
 
 | งาน | สถานะ |
 |---|---|
@@ -365,8 +365,14 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
 | B3 webhooks + หน้า Admin | ✅ เสร็จ (api `c4a8511`) — ดูหมายเหตุ B3 ด้านล่าง |
 | B4 search + หน้า Admin | ✅ เสร็จ (api `dd413bb`) — ดูหมายเหตุ B4 ด้านล่าง |
 | E5 หน้าค้นหาบน Site | ✅ เสร็จ (site `92d2581`) — `/{locale}/search/` เป็น `noindex`; เมนูและหน้านี้มีเฉพาะเมื่อ API เปิด `search` |
-| **M4b** ที่เหลือ: B5 import_export, B6 analytics, E4, E6 | ยังไม่เริ่ม |
-| M4c: B7 oidc, B8 jwt, E3, C5 S3, D2 alert, D3 migration-fail gate, D4 container, D5 restore drill | ยังไม่เริ่ม |
+| บล็อกครบทุกแบบ + รูป, ประวัติเนื้อหา, เพิ่มภาษา | ✅ เสร็จ (api `a89bb37`, `494c705`, `9e19034`) |
+| B5 import_export, B6 analytics, E4 consent, E6 flags | ✅ เสร็จ (api `0d1eb85`, `6a38d7b`, site `0be0d26`) **ปิด M4b** |
+| B7 oidc, B8 jwt, E3 | ✅ เสร็จ (api `1c71cda`, admin `9c8aa5d`) — ยังไม่ได้ลองกับ Google/Keycloak จริง |
+| C5 S3 | ✅ เสร็จ (api `990dc71`) — ใช้ `rclone serve s3` แทน MinIO เพราะ image ของ MinIO ดาวน์โหลดแบบสาธารณะไม่ได้แล้ว |
+| D2 alert | ✅ เสร็จ — `docs/operations/alerts.md`; ยังไม่ได้ต่อ Prometheus จริง |
+| D3 migration-fail gate, D4 container | ✅ เขียนแล้ว — ซ้อม D3 ในเครื่องผ่านทั้งสอง database; ขั้นที่ใช้ Docker ยังไม่เคยรัน รอ CI |
+| D5 restore drill | ✅ เสร็จ — `docs/operations/backup-restore.md` |
+| F1–F6 ปิด M4 | ✅ เทสต์ฐานข้อมูล 9 แพ็กเกจผ่านทั้ง PostgreSQL 16.14 และ MariaDB 10.11.16; เปิด API+Admin+Site จริงเดินทุกหน้าแล้ว (พบและแก้ 3 หน้าที่ใช้ไม่ได้, api `92e5629`) |
 
 **เริ่มบนอีกเครื่อง**
 
@@ -413,9 +419,9 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
   `search_grams` แล้วตรวจซ้ำด้วยข้อความจริง ผลเหมือนกันทุก database; สถานะเผยแพร่อ่านจากเนื้อหาจริงทุกครั้ง ไม่เชื่อดัชนี;
   subscribe event + งานไล่เก็บเบื้องหลัง (ของเดิม ฉบับร่าง และ rebuild); ไม่ทำ `SEARCH_DRIVER` เพราะมี adapter เดียว (เปลี่ยนได้ที่ port `SearchIndex`);
   manifest route ใช้ permission ของ module ที่ประกาศพึ่งพาได้แล้ว
-- **ค้างอยู่ รอผู้ใช้ตัดสินใจ:** ไม่มีโค้ดใดสร้าง revision แรก
-  หน้าประวัติจึงว่างและ rollback ใช้ไม่ได้; ก่อนเปิดใช้ต้องตรวจสิทธิ์ publish ตอน rollback กลับไป revision ที่เผยแพร่แล้ว
-  เพราะตอนนี้ route ตรวจแค่ `publishing.revisions.rollback.own`
+- ประวัติเนื้อหา (เสร็จ, api `494c705`): ทุกการบันทึกสร้าง revision; rollback ได้ฉบับร่างเสมอ จึงไม่ต้องใช้สิทธิ์ publish
+- เทสต์ทุกตัวที่ใช้ `cmsClient` ตรวจคำตอบกับ OpenAPI เอง (`internal/app/contract_check_test.go`); endpoint ใหม่ต้องมีในสัญญาก่อน
+- profile `full` ไม่มี S3 และ Keycloak: S3 ทดสอบใน `api/.github/workflows/storage.yml`; provider ของ OIDC ต้องอยู่บน HTTPS สาธารณะ
 - ใช้ Redis เครื่องเดียว ไม่ใช่ cluster และ eviction ต้องเป็น `noeviction` หรือ `volatile-*` (InfraStack ใช้ `volatile-lru`)
 - ค่าเริ่มต้นต้องเป็น database/memory เหมือนเดิม โปรเจกต์ที่ไม่ใช้ Redis ไม่ต้องติดตั้งเพิ่ม
 

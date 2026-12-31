@@ -77,8 +77,14 @@ jobs:
           set -euo pipefail
           test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/api/v1/public/flags)" = "200"
           test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/api/v1/api-keys)" = "401"
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/api/v1/public/analytics)" = "200"
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/api/v1/auth/oidc/providers)" = "200"
+          curl --fail --silent http://127.0.0.1:8080/api/v1/auth/jwks | grep --quiet Ed25519
           curl --fail --silent --output /dev/null http://127.0.0.1:8080/api/v1/auth/csrf
           docker compose ${{ matrix.options }} -f compose.dev.yml exec -T redis redis-cli --scan | grep --quiet session
+      - name: Verify a failed migration leaves the running API alone
+        if: ${{ !matrix.full }}
+        run: scripts/ci/check-failed-migration.sh ${{ matrix.name }}
       - name: Show logs on failure
         if: failure()
         run: docker compose ${{ matrix.options }} -f compose.dev.yml logs --no-color

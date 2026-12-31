@@ -191,6 +191,13 @@ services:
       SESSION_STORE: ${SESSION_STORE:-database}
       CACHE_STORE: ${CACHE_STORE:-memory}
       RATE_LIMIT_STORE: ${RATE_LIMIT_STORE:-memory}
+      # Set these in .env to try a sign-in provider with the oidc module.
+      OIDC_PROVIDERS: ${OIDC_PROVIDERS:-}
+      OIDC_ISSUERS: ${OIDC_ISSUERS:-}
+      OIDC_CLIENT_IDS: ${OIDC_CLIENT_IDS:-}
+      OIDC_CLIENT_SECRETS: ${OIDC_CLIENT_SECRETS:-}
+      OIDC_DISPLAY_NAMES: ${OIDC_DISPLAY_NAMES:-}
+      OIDC_LINK_BY_EMAIL: ${OIDC_LINK_BY_EMAIL:-true}
       MEDIA_STORAGE_ROOT: /tmp/media
       MAIL_LOCAL_ROOT: /tmp/mail
       DB_DRIVER: postgres
@@ -232,6 +239,13 @@ services:
       SESSION_STORE: ${SESSION_STORE:-database}
       CACHE_STORE: ${CACHE_STORE:-memory}
       RATE_LIMIT_STORE: ${RATE_LIMIT_STORE:-memory}
+      # Set these in .env to try a sign-in provider with the oidc module.
+      OIDC_PROVIDERS: ${OIDC_PROVIDERS:-}
+      OIDC_ISSUERS: ${OIDC_ISSUERS:-}
+      OIDC_CLIENT_IDS: ${OIDC_CLIENT_IDS:-}
+      OIDC_CLIENT_SECRETS: ${OIDC_CLIENT_SECRETS:-}
+      OIDC_DISPLAY_NAMES: ${OIDC_DISPLAY_NAMES:-}
+      OIDC_LINK_BY_EMAIL: ${OIDC_LINK_BY_EMAIL:-true}
       MEDIA_STORAGE_ROOT: /tmp/media
       MAIL_LOCAL_ROOT: /tmp/mail
       DB_DRIVER: mysql
@@ -264,6 +278,7 @@ services:
     restart: unless-stopped
     environment:
       PUBLIC_API_BASE_URL: http://127.0.0.1:8080/api/v1
+      PUBLIC_SITE_URL: http://127.0.0.1:4321
     ports:
       - 127.0.0.1:5173:8080
     read_only: true

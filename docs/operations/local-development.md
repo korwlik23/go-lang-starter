@@ -47,7 +47,7 @@ docker compose --env-file .env.full.example --profile postgres --profile full -f
 
 ใช้ `--profile mariadb` แทน `postgres` ได้ ใส่ `--env-file` และ profile ชุดเดิมทุกคำสั่ง รวมถึง `down`
 การสลับระหว่างโหมดนี้กับโหมดปกติทำให้ทุกคนต้องล็อกอินใหม่ เพราะ session ย้ายที่เก็บ
-MinIO และ Keycloak ยังไม่มีในโหมดนี้ จะเพิ่มพร้อมงาน S3 (C5) และ OIDC (B7)
+ปุ่มเข้าสู่ระบบด้วยผู้ให้บริการอื่นจะขึ้นเมื่อตั้ง `OIDC_*` (ดู `api/README.md`) ผู้ให้บริการต้องอยู่บน HTTPS สาธารณะ จึงใช้ Keycloak ในเครื่องไม่ได้
 
 ## ลำดับการเริ่ม
 
