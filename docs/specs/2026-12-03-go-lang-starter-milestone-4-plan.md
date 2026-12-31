@@ -348,7 +348,7 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
 ### สถานะล่าสุด (2026-12-31) — ทำต่อจากตรงนี้
 
 ผู้ใช้สั่งให้ทำ M4 ที่เหลือทั้งหมดตามลำดับ ทุก repo อยู่บน `main` ไม่มี branch ค้าง
-(api `dd413bb`, admin `a1eb848`, site `bfe6ac8`)
+(api `dd413bb`, admin `a1eb848`, site `92d2581`)
 
 | งาน | สถานะ |
 |---|---|
@@ -364,7 +364,8 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
 | A3 outbox (งานแรกของ M4b) | ✅ เสร็จ (api `d795302`) — ดูหมายเหตุ A3 ด้านล่าง |
 | B3 webhooks + หน้า Admin | ✅ เสร็จ (api `c4a8511`) — ดูหมายเหตุ B3 ด้านล่าง |
 | B4 search + หน้า Admin | ✅ เสร็จ (api `dd413bb`) — ดูหมายเหตุ B4 ด้านล่าง |
-| **M4b** ที่เหลือ: E5 หน้าค้นหาบน Site, B5 import_export, B6 analytics, E4, E6 | ยังไม่เริ่ม |
+| E5 หน้าค้นหาบน Site | ✅ เสร็จ (site `92d2581`) — `/{locale}/search/` เป็น `noindex`; เมนูและหน้านี้มีเฉพาะเมื่อ API เปิด `search` |
+| **M4b** ที่เหลือ: B5 import_export, B6 analytics, E4, E6 | ยังไม่เริ่ม |
 | M4c: B7 oidc, B8 jwt, E3, C5 S3, D2 alert, D3 migration-fail gate, D4 container, D5 restore drill | ยังไม่เริ่ม |
 
 **เริ่มบนอีกเครื่อง**

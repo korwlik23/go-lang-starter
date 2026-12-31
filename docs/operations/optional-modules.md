@@ -15,7 +15,7 @@ MODULES_ENABLED=api_keys,feature_flags,search,webhooks   # ว่าง = ปิ
 >
 > `webhooks` ต้องตั้ง `WEBHOOK_ENCRYPTION_KEYS_B64` ด้วย (`1:` ตามด้วยผลของ `openssl rand -base64 32`) ไม่ตั้ง → API ไม่ start
 >
-> `search` ไม่ต้องตั้งค่าเพิ่ม; ค้นหาแบบสาธารณะทำงานเมื่อตั้ง `PUBLIC_ACCOUNT_ID` และเนื้อหาเดิมจะถูกทำดัชนีให้เองหลังเปิด
+> `search` ไม่ต้องตั้งค่าเพิ่ม; ค้นหาแบบสาธารณะทำงานเมื่อตั้ง `PUBLIC_ACCOUNT_ID` และเนื้อหาเดิมจะถูกทำดัชนีให้เองหลังเปิด; Site แสดงหน้าค้นหาและลิงก์ในเมนูเองภายใน 1 นาที
 
 - ใส่ได้เฉพาะ optional module; ใส่ชื่อที่ไม่รู้จักหรือ core/default module → API ไม่ start และบอกชื่อที่ผิด
 - module ที่พึ่ง optional module อื่นต้องใส่ตัวที่พึ่งด้วย — ระบบไม่เปิดให้เองแบบเงียบๆ

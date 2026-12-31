@@ -22,7 +22,7 @@ components:
     repository: https://github.com/korwlik23/astro-site-starter.git
     version: 0.1.0
     tag: v0.1.0
-    commit: bfe6ac8b235d8eb3d2dfe070da9cc37a2d5100e8
+    commit: 92d25814d20f7418fdfb6cbd884215253fbcbed4
     image: ghcr.io/korwlik23/astro-site-starter@sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
 contracts:
   openapi:
@@ -41,7 +41,7 @@ contracts:
   localizationCatalog:
     version: 1.0.0
     path: site/src/locales/en/common.json
-    sha256: 6212fdf071cd013271449154e3a3bf1777eca619da4c09992714fcbff54dbeba
+    sha256: 170681d548d002c0b860a74bbe02f68d8c504f15b77ce9c70e7cfb6a4eaf0e29
 databaseSupport:
   - profile: postgresql
     version: "18.4"
