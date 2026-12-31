@@ -348,7 +348,7 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
 ### สถานะล่าสุด (2026-12-31) — ทำต่อจากตรงนี้
 
 ผู้ใช้สั่งให้ทำ M4 ที่เหลือทั้งหมดตามลำดับ ทุก repo อยู่บน `main` ไม่มี branch ค้าง
-(api `01e5496`, admin `3aff846`, site `3caf817`)
+(api `f332284`, admin `35642d6`, site `d27c069`)
 
 | งาน | สถานะ |
 |---|---|
@@ -362,7 +362,8 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
 | D1 metrics (`METRICS_LISTEN`) | ✅ เสร็จ (api `ed8ee21`) |
 | F1–F6 ของ M4a | ✅ เสร็จ (api `4e55727`) — CI job `postgres-full` ผ่านกับ Redis จริงแล้ว **ปิด M4a** |
 | A3 outbox (งานแรกของ M4b) | ✅ เสร็จ (api `d795302`) — ดูหมายเหตุ A3 ด้านล่าง |
-| **M4b** ที่เหลือ (เริ่มที่ B3): B3 webhooks, B4 search, B5 import_export, B6 analytics, E4–E6 | ยังไม่เริ่ม |
+| B3 webhooks + หน้า Admin | ✅ เสร็จ (api `c4a8511`) — ดูหมายเหตุ B3 ด้านล่าง |
+| **M4b** ที่เหลือ (เริ่มที่ B4): B4 search, B5 import_export, B6 analytics, E4–E6 | ยังไม่เริ่ม |
 | M4c: B7 oidc, B8 jwt, E3, C5 S3, D2 alert, D3 migration-fail gate, D4 container, D5 restore drill | ยังไม่เริ่ม |
 
 **เริ่มบนอีกเครื่อง**
@@ -403,6 +404,9 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
   ตอนนี้ยังไม่มีผู้รับ event จึงถูกทำเครื่องหมายว่าส่งแล้วและลบหลัง 7 วัน; `account.created` มาจาก bootstrap เท่านั้น
   และยังไม่มี `account.disabled` เพราะระบบยังปิด account ไม่ได้
 - ตั้งเวลาเอาลง (เสร็จ, api `01e5496`): ตารางเวลามีช่อง `phase` (`publish` → `unpublish`) การเอาลงลองใหม่จนสำเร็จ; ลองใหม่แล้วเวลาที่ผู้ใช้ตั้งไม่เปลี่ยน
+- B3 webhooks: ลายเซ็นตาม Standard Webhooks; ส่งจริงผ่าน `platform/outbound` ไม่ตาม redirect; ลองใหม่ 10 ครั้งใน ~8.5 ชั่วโมง;
+  ยอมแพ้ 5 รายการติดกัน → ปิดเอง; secret เข้ารหัสด้วย `WEBHOOK_ENCRYPTION_KEYS_B64` (ต้องตั้งเฉพาะเมื่อเปิด module);
+  งานส่งมี loop แยก ปลายทางช้าไม่ทำให้การตั้งเวลาเผยแพร่ช้า; `account.disabled` ยังไม่มีเพราะยังไม่มีต้นทางของ event
 - **ค้างอยู่ รอผู้ใช้ตัดสินใจ:** ไม่มีโค้ดใดสร้าง revision แรก
   หน้าประวัติจึงว่างและ rollback ใช้ไม่ได้; ก่อนเปิดใช้ต้องตรวจสิทธิ์ publish ตอน rollback กลับไป revision ที่เผยแพร่แล้ว
   เพราะตอนนี้ route ตรวจแค่ `publishing.revisions.rollback.own`
