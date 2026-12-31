@@ -348,7 +348,7 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
 ### สถานะล่าสุด (2026-12-31) — ทำต่อจากตรงนี้
 
 ผู้ใช้สั่งให้ทำ M4 ที่เหลือทั้งหมดตามลำดับ ทุก repo อยู่บน `main` ไม่มี branch ค้าง
-(api `889455a`, admin `deb1aa5`, site `e2ef425`)
+(api `01e5496`, admin `3aff846`, site `3caf817`)
 
 | งาน | สถานะ |
 |---|---|
@@ -402,7 +402,8 @@ F1–F6 รันท้ายแต่ละชุด (F3 module matrix ต้�
   ทุก 5 วินาที (`internal/app/background_jobs.go`); ผู้รับ event ใหม่ส่งเข้า `eventOutbox.dispatcher` ใน `runtime_public.go`
   ตอนนี้ยังไม่มีผู้รับ event จึงถูกทำเครื่องหมายว่าส่งแล้วและลบหลัง 7 วัน; `account.created` มาจาก bootstrap เท่านั้น
   และยังไม่มี `account.disabled` เพราะระบบยังปิด account ไม่ได้
-- **ค้างอยู่ รอผู้ใช้ตัดสินใจ:** (1) `unpublish_at` ถูกบันทึกแต่ไม่มีอะไรเอาเนื้อหาลงตามเวลา (2) ไม่มีโค้ดใดสร้าง revision แรก
+- ตั้งเวลาเอาลง (เสร็จ, api `01e5496`): ตารางเวลามีช่อง `phase` (`publish` → `unpublish`) การเอาลงลองใหม่จนสำเร็จ; ลองใหม่แล้วเวลาที่ผู้ใช้ตั้งไม่เปลี่ยน
+- **ค้างอยู่ รอผู้ใช้ตัดสินใจ:** ไม่มีโค้ดใดสร้าง revision แรก
   หน้าประวัติจึงว่างและ rollback ใช้ไม่ได้; ก่อนเปิดใช้ต้องตรวจสิทธิ์ publish ตอน rollback กลับไป revision ที่เผยแพร่แล้ว
   เพราะตอนนี้ route ตรวจแค่ `publishing.revisions.rollback.own`
 - ใช้ Redis เครื่องเดียว ไม่ใช่ cluster และ eviction ต้องเป็น `noeviction` หรือ `volatile-*` (InfraStack ใช้ `volatile-lru`)
