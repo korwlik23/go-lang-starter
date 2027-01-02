@@ -15,7 +15,7 @@ components:
     repository: https://github.com/korwlik23/vue-vite-admin-starter.git
     version: 0.2.0
     tag: v0.2.0
-    commit: 939052cab0e6ce328e6c980a500278520a7f3b4a
+    commit: 81af7eba9d377b4797c5aeca0c3d7f3b893c2b93
     image: ghcr.io/korwlik23/vue-vite-admin-starter@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
   site:
     path: site
