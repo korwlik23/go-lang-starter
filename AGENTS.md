@@ -65,3 +65,7 @@ The owner cannot track many parallel branches/worktrees — leftovers are a bug.
    (find) and `security-hardening` (fix) skills.
 9. **Final report** — state the security impact of the change, even if it is "none".
 <!-- secure-coding:end -->
+
+## Admin UI
+
+ก่อนสร้างปุ่ม ช่องกรอก กล่องยืนยัน หรือตารางใน `admin/` ให้เลือกจาก `admin/docs/ui-components.md` ก่อนเสมอ ห้ามสร้างซ้ำ
